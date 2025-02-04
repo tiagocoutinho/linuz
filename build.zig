@@ -28,9 +28,17 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
+    const advent2022 = b.addExecutable(.{
+        .name = "advent2022",
+        .root_source_file = b.path("src/advent2022.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
     b.installArtifact(v4l2);
     b.installArtifact(raylib);
     b.installArtifact(fizzbuzz);
+    b.installArtifact(advent2022);
 
     const run_cmd = b.addRunArtifact(v4l2);
 
