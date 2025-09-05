@@ -63,7 +63,7 @@ fn print(comptime format: []const u8, args: anytype) void {
 }
 
 pub fn main() !void {
-    const device_path = "/dev/video5";
+    const device_path = "/dev/video0";
     const fd = try std.posix.open(device_path, .{ .ACCMODE = .RDWR }, 0o664);
     defer std.posix.close(fd);
 
