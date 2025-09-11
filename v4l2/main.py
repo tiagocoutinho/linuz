@@ -3,7 +3,17 @@ import pathlib
 import os
 import re
 import tempfile
+import textwrap
 import xml.etree.ElementTree
+
+
+def counter(start=0):
+    while True:
+        yield start
+        start += 1
+
+count = counter()
+
 
 HEADERS = [
     "/usr/include/linux/v4l2-common.h",
@@ -15,6 +25,71 @@ HEADERS = [
 ]
 
 MACRO_RE = re.compile(r"#define[ \t]+(?P<name>[\w]+)[ \t]+(?P<value>.+)\s*")
+
+CTYPES_MAP = {
+    "char*": "[:0]u8",
+    "unsigned char": "u8",
+    "signed char": "i8",
+    "char": "i8",
+    "short unsigned int": "u16",
+    "short int": "i16",
+    "unsigned int": "u32",
+    "int": "i32",
+    "long unsigned int": "u64",
+    "long long unsigned int": "u64",
+    "long int": "i64",
+    "long long int": "i64",
+    "void *": "[*]u8",
+    "void": "null",
+}
+
+
+STRUCT_MAP = {
+    "v4l2_mpeg_vbi_ITV0": "MpegVbiITV0",
+}
+
+class CStruct:
+    def __init__(self, node, name, node_members, pack=False):
+        self.node = node
+        self.node_members = node_members
+        self.pack = pack
+        self.name = name
+        self.parent = None
+        self.fields = []
+        self.children = {}
+        self.is_anonymous = not self.name
+        self.anonymous_fields = []
+
+    @property
+    def type(self):
+        return self.node.tag
+
+    @property
+    def id(self):
+        return self.node.get("id")
+
+    @property
+    def member_ids(self):
+        return self.node.get("members").split()
+
+    @property
+    def context_id(self):
+        return self.node.get("context")
+
+    @property
+    def is_root(self):
+        return self.context_id == "_1"
+
+    def __repr__(self):
+        text = f"pub const {self.name} = extern struct {{\n"
+        if self.children:
+            children = "\n".join(str(child) for child in self.children.values())
+            text += textwrap.indent(children, 4 * " ")
+        if self.fields:
+            fields = "\n".join(f'    {fname}: {ftype},' for fname, ftype in self.fields)
+            text += fields
+        text += "\n};"
+        return text
 
 
 class CEnum:
@@ -152,6 +227,7 @@ RESERVED = {
 }
 
 MACRO_ENUMS = [
+    CEnum("PixelFormat", "V4L2_PIX_FMT_"),
     CEnum("IOC", "VIDIOC_"),
 ]
 
@@ -163,11 +239,15 @@ pub const {name} = enum({type}) {{
 
 
 TEMPLATE = """\
+const std = @import("std");
 const cv4l2 = @cImport({{
 {cincludes}
 }});
 
 const Device = @import("./device.zig");
+
+const timeval = std.c.timeval;
+const timespec = std.c.timespec;
 
 {enums}
 
@@ -197,12 +277,12 @@ pub const Capabilities = packed struct(u32) {{
     SDR_OUTPUT: bool, // Is a SDR output device
     META_CAPTURE: bool, // Is a metadata capture device
     READWRITE: bool, // reawrite systemcalls */
-    ASYNCIO: bool, // async O */
+    _RESERVED2: bool, // async O */
     STREAMING: bool, // streaming O ioctls */
     META_OUTPUT: bool, // Is a metadata output device
     TOUCH: bool, // Is a touch device
     IO_MC: bool, // Is input/output controlled by the media controller
-    _RESERVED2: bool,
+    _RESERVED3: bool,
     DEVICE_CAPS: bool, // sets device capabilities field
 }};
 
@@ -223,8 +303,8 @@ def out(cincludes, enums, structs):
         text_enums.append(ENUM.format(values=values, **enum))
     text_enums = "\n\n".join(text_enums)
 
-    text_structs = "\n".join(
-        "pub const {name} = {cname};".format(**struct) for struct in structs
+    text_structs = "\n\n".join(
+        repr(struct) for struct in structs if struct.is_root
     )
 
     print(TEMPLATE.format(cincludes=text_cincludes, enums=text_enums, structs=text_structs))
@@ -233,7 +313,6 @@ def out(cincludes, enums, structs):
 def build_enum(node):
     if not (cname := node.get("name")):
         return
-    name = cname_to_camelcase(cname)
     prefix = cname.upper() + "_"
     common_prefix = find_common_prefix(node)
     members = []
@@ -266,14 +345,60 @@ def build_enums(tree, header_id):
         yield enum
 
 
-def get_structs(header_filename, xml_filename, decode_name):
-    etree = xml.etree.ElementTree.parse(xml_filename)
-    header_tag = etree.find(f"File[@name='{header_filename}']")
+def find_xml_base_type(etree, context, type_id, lib):
+    while True:
+        node = etree.find(f"*[@id='{type_id}']")
+        if node is None:
+            return        
+        nid = node.get("id")
+        if node.tag == "Struct":
+            if nid in lib:
+                return lib[nid].name, nid
+            name = get_node_name(etree, node)
+            if name.startswith("v4l2_"):
+                name = cname_to_camelcase(name)  
+            return name, nid
+        elif node.tag == "FundamentalType":
+            return CTYPES_MAP[node.get("name")], nid
+        elif node.tag == "PointerType":
+            name, base_id = find_xml_base_type(etree, context, node.get("type"), lib)
+            if name.startswith("v4l2_"):
+                name = cname_to_camelcase(name)
+            return f"*{name}", base_id
+        elif node.tag == "Union":
+            return node.get("name"), nid
+        elif node.tag == "ArrayType":
+            name, base_id = find_xml_base_type(etree, context, node.get("type"), lib)
+            nmax = node.get("max")
+            if nmax:
+                n = int(nmax) + 1
+                if name in {"u8"}:
+                    n = f"{n-1}:0"
+                return f"[{n}]{name}", base_id
+            else:
+                return f"*{name}", base_id
+
+        type_id = node.get("type")
+
+
+def get_node_name(etree, node):
+    name = node.get("name")
+    if name:
+        return name
+    node_id = node.get("id")
+    etype = etree.find(f"ElaboratedType[@type='{node_id}']")
+    if etype is None:
+        return None
+    etype_id = etype.get("id")
+    typedef = etree.find(f"Typedef[@type='{etype_id}']")
+    if typedef is None:
+        return None
+    return typedef.get("name")
+
+
+def build_structs(etree, header_id):
     struct_map = {}
     structs = []
-    if header_tag is None:
-        return structs
-    header_id = header_tag.get("id")
     nodes = [node for node in etree.findall(f"*[@file='{header_id}']") if node.tag in {"Union", "Struct"}]
     for node in nodes:
         members = node.get("members")
@@ -289,14 +414,15 @@ def get_structs(header_filename, xml_filename, decode_name):
             pack = False
         else:
             pack = int(align) == 8
-        name = get_node_name(etree, node)
+        name = get_node_name(etree, node)            
+        name = STRUCT_MAP.get(name, name)
         if name:
-            name = decode_name(name)
+            name = cname_to_camelcase(name)
         struct = CStruct(node, name, fields, pack)
         struct_map[struct.id] = struct
         structs.append(struct)
     for struct in structs:
-        if struct.context_id != "_1":
+        if not struct.is_root:
             parent = struct_map.get(struct.context_id)
             if parent:
                 parent.children[struct.id] = struct
@@ -304,11 +430,12 @@ def get_structs(header_filename, xml_filename, decode_name):
             else:
                 logging.error("Could not find parent")
         if not struct.name and struct.parent:
-            struct.name = f"M{len(struct.parent.children)}"
+            n = next(count)
+            struct.name = f"M{n}"
     for struct in structs:
         for node in struct.node_members:
             name = node.get("name")
-            base = find_xml_base_type(etree, struct, node.get("type"))
+            base = find_xml_base_type(etree, struct, node.get("type"), struct_map)
             if base is None:
                 logging.warning("unknown field for %s", struct.name)
             else:
@@ -325,7 +452,7 @@ def get_structs(header_filename, xml_filename, decode_name):
     return structs
 
 
-def build_struct(node):
+def _build_struct(node):
     if not (cname := node.get("name")):
         return
     return {
@@ -334,10 +461,10 @@ def build_struct(node):
     }
 
 
-def build_structs(tree, header_id):
+def _build_structs(tree, header_id):
     structs = {}
     for node in tree.findall(f"Struct[@file='{header_id}']"):
-        if (struct := build_struct(node)) is None:
+        if (struct := _build_struct(node)) is None:
             continue
         if struct["name"] in structs:
             struct["name"] += "_"
