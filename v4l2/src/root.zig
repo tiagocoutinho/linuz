@@ -351,7 +351,7 @@ pub const ControlID = enum(u32) {
     iso_sensitivity_auto = cv4l2.V4L2_CID_ISO_SENSITIVITY_AUTO,
     exposure_metering = cv4l2.V4L2_CID_EXPOSURE_METERING,
     scene_mode = cv4l2.V4L2_CID_SCENE_MODE,
-    _3a_lock = cv4l2.V4L2_CID_3A_LOCK,
+    @"3a_lock" = cv4l2.V4L2_CID_3A_LOCK,
     auto_focus_start = cv4l2.V4L2_CID_AUTO_FOCUS_START,
     auto_focus_stop = cv4l2.V4L2_CID_AUTO_FOCUS_STOP,
     auto_focus_status = cv4l2.V4L2_CID_AUTO_FOCUS_STATUS,
@@ -773,11 +773,11 @@ pub const MetaFmt = enum(u32) {
 };
 
 pub const TimeCodeType = enum(u32) {
-    _24fps = cv4l2.V4L2_TC_TYPE_24FPS,
-    _25fps = cv4l2.V4L2_TC_TYPE_25FPS,
-    _30fps = cv4l2.V4L2_TC_TYPE_30FPS,
-    _50fps = cv4l2.V4L2_TC_TYPE_50FPS,
-    _60fps = cv4l2.V4L2_TC_TYPE_60FPS,
+    @"24fps" = cv4l2.V4L2_TC_TYPE_24FPS,
+    @"25fps" = cv4l2.V4L2_TC_TYPE_25FPS,
+    @"30fps" = cv4l2.V4L2_TC_TYPE_30FPS,
+    @"50fps" = cv4l2.V4L2_TC_TYPE_50FPS,
+    @"60fps" = cv4l2.V4L2_TC_TYPE_60FPS,
 };
 
 pub const Interlaced = enum(u32) {
@@ -924,8 +924,8 @@ pub const IOC = enum(u32) {
 
 pub const PowerLineFrequency = enum(u32) {
     disabled = cv4l2.v4l2_power_line_frequency,
-    _50hz = cv4l2.v4l2_power_line_frequency,
-    _60hz = cv4l2.v4l2_power_line_frequency,
+    @"50hz" = cv4l2.v4l2_power_line_frequency,
+    @"60hz" = cv4l2.v4l2_power_line_frequency,
     auto = cv4l2.v4l2_power_line_frequency,
 };
 
@@ -964,9 +964,9 @@ pub const MpegStreamVbiFmt = enum(u32) {
 };
 
 pub const MpegAudioSamplingFreq = enum(u32) {
-    _44100 = cv4l2.v4l2_mpeg_audio_sampling_freq,
-    _48000 = cv4l2.v4l2_mpeg_audio_sampling_freq,
-    _32000 = cv4l2.v4l2_mpeg_audio_sampling_freq,
+    @"44100" = cv4l2.v4l2_mpeg_audio_sampling_freq,
+    @"48000" = cv4l2.v4l2_mpeg_audio_sampling_freq,
+    @"32000" = cv4l2.v4l2_mpeg_audio_sampling_freq,
 };
 
 pub const MpegAudioEncoding = enum(u32) {
@@ -978,54 +978,54 @@ pub const MpegAudioEncoding = enum(u32) {
 };
 
 pub const MpegAudioL1Bitrate = enum(u32) {
-    _32k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _64k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _96k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _128k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _160k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _192k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _224k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _256k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _288k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _320k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _352k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _384k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _416k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
-    _448k = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"32k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"64k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"96k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"128k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"160k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"192k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"224k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"256k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"288k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"320k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"352k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"384k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"416k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
+    @"448k" = cv4l2.v4l2_mpeg_audio_l1_bitrate,
 };
 
 pub const MpegAudioL2Bitrate = enum(u32) {
-    _32k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _48k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _56k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _64k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _80k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _96k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _112k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _128k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _160k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _192k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _224k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _256k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _320k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
-    _384k = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"32k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"48k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"56k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"64k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"80k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"96k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"112k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"128k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"160k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"192k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"224k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"256k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"320k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
+    @"384k" = cv4l2.v4l2_mpeg_audio_l2_bitrate,
 };
 
 pub const MpegAudioL3Bitrate = enum(u32) {
-    _32k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _40k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _48k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _56k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _64k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _80k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _96k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _112k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _128k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _160k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _192k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _224k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _256k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
-    _320k = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"32k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"40k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"48k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"56k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"64k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"80k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"96k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"112k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"128k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"160k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"192k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"224k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"256k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
+    @"320k" = cv4l2.v4l2_mpeg_audio_l3_bitrate,
 };
 
 pub const MpegAudioMode = enum(u32) {
@@ -1044,7 +1044,7 @@ pub const MpegAudioModeExtension = enum(u32) {
 
 pub const MpegAudioEmphasis = enum(u32) {
     none = cv4l2.v4l2_mpeg_audio_emphasis,
-    _50_div_15_us = cv4l2.v4l2_mpeg_audio_emphasis,
+    @"50_div_15_us" = cv4l2.v4l2_mpeg_audio_emphasis,
     ccitt_j17 = cv4l2.v4l2_mpeg_audio_emphasis,
 };
 
@@ -1054,25 +1054,25 @@ pub const MpegAudioCrc = enum(u32) {
 };
 
 pub const MpegAudioAc3Bitrate = enum(u32) {
-    _32k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _40k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _48k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _56k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _64k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _80k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _96k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _112k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _128k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _160k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _192k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _224k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _256k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _320k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _384k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _448k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _512k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _576k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
-    _640k = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"32k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"40k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"48k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"56k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"64k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"80k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"96k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"112k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"128k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"160k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"192k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"224k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"256k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"320k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"384k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"448k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"512k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"576k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
+    @"640k" = cv4l2.v4l2_mpeg_audio_ac3_bitrate,
 };
 
 pub const MpegAudioDecPlayback = enum(u32) {
@@ -1091,10 +1091,10 @@ pub const MpegVideoEncoding = enum(u32) {
 };
 
 pub const MpegVideoAspect = enum(u32) {
-    _1x1 = cv4l2.v4l2_mpeg_video_aspect,
-    _4x3 = cv4l2.v4l2_mpeg_video_aspect,
-    _16x9 = cv4l2.v4l2_mpeg_video_aspect,
-    _221x100 = cv4l2.v4l2_mpeg_video_aspect,
+    @"1x1" = cv4l2.v4l2_mpeg_video_aspect,
+    @"4x3" = cv4l2.v4l2_mpeg_video_aspect,
+    @"16x9" = cv4l2.v4l2_mpeg_video_aspect,
+    @"221x100" = cv4l2.v4l2_mpeg_video_aspect,
 };
 
 pub const MpegVideoBitrateMode = enum(u32) {
@@ -1143,26 +1143,26 @@ pub const MpegVideoH264EntropyMode = enum(u32) {
 };
 
 pub const MpegVideoH264Level = enum(u32) {
-    _1_0 = cv4l2.v4l2_mpeg_video_h264_level,
-    _1b = cv4l2.v4l2_mpeg_video_h264_level,
-    _1_1 = cv4l2.v4l2_mpeg_video_h264_level,
-    _1_2 = cv4l2.v4l2_mpeg_video_h264_level,
-    _1_3 = cv4l2.v4l2_mpeg_video_h264_level,
-    _2_0 = cv4l2.v4l2_mpeg_video_h264_level,
-    _2_1 = cv4l2.v4l2_mpeg_video_h264_level,
-    _2_2 = cv4l2.v4l2_mpeg_video_h264_level,
-    _3_0 = cv4l2.v4l2_mpeg_video_h264_level,
-    _3_1 = cv4l2.v4l2_mpeg_video_h264_level,
-    _3_2 = cv4l2.v4l2_mpeg_video_h264_level,
-    _4_0 = cv4l2.v4l2_mpeg_video_h264_level,
-    _4_1 = cv4l2.v4l2_mpeg_video_h264_level,
-    _4_2 = cv4l2.v4l2_mpeg_video_h264_level,
-    _5_0 = cv4l2.v4l2_mpeg_video_h264_level,
-    _5_1 = cv4l2.v4l2_mpeg_video_h264_level,
-    _5_2 = cv4l2.v4l2_mpeg_video_h264_level,
-    _6_0 = cv4l2.v4l2_mpeg_video_h264_level,
-    _6_1 = cv4l2.v4l2_mpeg_video_h264_level,
-    _6_2 = cv4l2.v4l2_mpeg_video_h264_level,
+    @"1_0" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"1b" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"1_1" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"1_2" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"1_3" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"2_0" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"2_1" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"2_2" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"3_0" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"3_1" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"3_2" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"4_0" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"4_1" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"4_2" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"5_0" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"5_1" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"5_2" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"6_0" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"6_1" = cv4l2.v4l2_mpeg_video_h264_level,
+    @"6_2" = cv4l2.v4l2_mpeg_video_h264_level,
 };
 
 pub const MpegVideoH264LoopFilterMode = enum(u32) {
@@ -1194,22 +1194,22 @@ pub const MpegVideoH264Profile = enum(u32) {
 
 pub const MpegVideoH264VuiSarIdc = enum(u32) {
     unspecified = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _1x1 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _12x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _10x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _16x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _40x33 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _24x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _20x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _32x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _80x33 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _18x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _15x11 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _64x33 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _160x99 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _4x3 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _3x2 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
-    _2x1 = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"1x1" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"12x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"10x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"16x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"40x33" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"24x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"20x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"32x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"80x33" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"18x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"15x11" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"64x33" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"160x99" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"4x3" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"3x2" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
+    @"2x1" = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
     extended = cv4l2.v4l2_mpeg_video_h264_vui_sar_idc,
 };
 
@@ -1243,14 +1243,14 @@ pub const MpegVideoH264HierarchicalCodingType = enum(u32) {
 };
 
 pub const MpegVideoMpeg4Level = enum(u32) {
-    _0 = cv4l2.v4l2_mpeg_video_mpeg4_level,
-    _0b = cv4l2.v4l2_mpeg_video_mpeg4_level,
-    _1 = cv4l2.v4l2_mpeg_video_mpeg4_level,
-    _2 = cv4l2.v4l2_mpeg_video_mpeg4_level,
-    _3 = cv4l2.v4l2_mpeg_video_mpeg4_level,
-    _3b = cv4l2.v4l2_mpeg_video_mpeg4_level,
-    _4 = cv4l2.v4l2_mpeg_video_mpeg4_level,
-    _5 = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"0" = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"0b" = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"1" = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"2" = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"3" = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"3b" = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"4" = cv4l2.v4l2_mpeg_video_mpeg4_level,
+    @"5" = cv4l2.v4l2_mpeg_video_mpeg4_level,
 };
 
 pub const MpegVideoMpeg4Profile = enum(u32) {
@@ -1262,16 +1262,16 @@ pub const MpegVideoMpeg4Profile = enum(u32) {
 };
 
 pub const Vp8NumPartitions = enum(u32) {
-    _1_partition = cv4l2.v4l2_vp8_num_partitions,
-    _2_partitions = cv4l2.v4l2_vp8_num_partitions,
-    _4_partitions = cv4l2.v4l2_vp8_num_partitions,
-    _8_partitions = cv4l2.v4l2_vp8_num_partitions,
+    @"1_partition" = cv4l2.v4l2_vp8_num_partitions,
+    @"2_partitions" = cv4l2.v4l2_vp8_num_partitions,
+    @"4_partitions" = cv4l2.v4l2_vp8_num_partitions,
+    @"8_partitions" = cv4l2.v4l2_vp8_num_partitions,
 };
 
 pub const Vp8NumRefFrames = enum(u32) {
-    _1_ref_frame = cv4l2.v4l2_vp8_num_ref_frames,
-    _2_ref_frame = cv4l2.v4l2_vp8_num_ref_frames,
-    _3_ref_frame = cv4l2.v4l2_vp8_num_ref_frames,
+    @"1_ref_frame" = cv4l2.v4l2_vp8_num_ref_frames,
+    @"2_ref_frame" = cv4l2.v4l2_vp8_num_ref_frames,
+    @"3_ref_frame" = cv4l2.v4l2_vp8_num_ref_frames,
 };
 
 pub const Vp8GoldenFrameSel = enum(u32) {
@@ -1280,34 +1280,34 @@ pub const Vp8GoldenFrameSel = enum(u32) {
 };
 
 pub const MpegVideoVp8Profile = enum(u32) {
-    _0 = cv4l2.v4l2_mpeg_video_vp8_profile,
-    _1 = cv4l2.v4l2_mpeg_video_vp8_profile,
-    _2 = cv4l2.v4l2_mpeg_video_vp8_profile,
-    _3 = cv4l2.v4l2_mpeg_video_vp8_profile,
+    @"0" = cv4l2.v4l2_mpeg_video_vp8_profile,
+    @"1" = cv4l2.v4l2_mpeg_video_vp8_profile,
+    @"2" = cv4l2.v4l2_mpeg_video_vp8_profile,
+    @"3" = cv4l2.v4l2_mpeg_video_vp8_profile,
 };
 
 pub const MpegVideoVp9Profile = enum(u32) {
-    _0 = cv4l2.v4l2_mpeg_video_vp9_profile,
-    _1 = cv4l2.v4l2_mpeg_video_vp9_profile,
-    _2 = cv4l2.v4l2_mpeg_video_vp9_profile,
-    _3 = cv4l2.v4l2_mpeg_video_vp9_profile,
+    @"0" = cv4l2.v4l2_mpeg_video_vp9_profile,
+    @"1" = cv4l2.v4l2_mpeg_video_vp9_profile,
+    @"2" = cv4l2.v4l2_mpeg_video_vp9_profile,
+    @"3" = cv4l2.v4l2_mpeg_video_vp9_profile,
 };
 
 pub const MpegVideoVp9Level = enum(u32) {
-    _1_0 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _1_1 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _2_0 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _2_1 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _3_0 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _3_1 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _4_0 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _4_1 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _5_0 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _5_1 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _5_2 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _6_0 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _6_1 = cv4l2.v4l2_mpeg_video_vp9_level,
-    _6_2 = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"1_0" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"1_1" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"2_0" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"2_1" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"3_0" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"3_1" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"4_0" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"4_1" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"5_0" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"5_1" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"5_2" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"6_0" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"6_1" = cv4l2.v4l2_mpeg_video_vp9_level,
+    @"6_2" = cv4l2.v4l2_mpeg_video_vp9_level,
 };
 
 pub const MpegVideoHevcHierCodingType = enum(u32) {
@@ -1322,19 +1322,19 @@ pub const MpegVideoHevcProfile = enum(u32) {
 };
 
 pub const MpegVideoHevcLevel = enum(u32) {
-    _1 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _2 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _2_1 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _3 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _3_1 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _4 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _4_1 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _5 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _5_1 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _5_2 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _6 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _6_1 = cv4l2.v4l2_mpeg_video_hevc_level,
-    _6_2 = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"1" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"2" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"2_1" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"3" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"3_1" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"4" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"4_1" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"5" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"5_1" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"5_2" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"6" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"6_1" = cv4l2.v4l2_mpeg_video_hevc_level,
+    @"6_2" = cv4l2.v4l2_mpeg_video_hevc_level,
 };
 
 pub const MpegVideoHevcTier = enum(u32) {
@@ -1355,10 +1355,10 @@ pub const CidMpegVideoHevcRefreshType = enum(u32) {
 };
 
 pub const CidMpegVideoHevcSizeOfLengthField = enum(u32) {
-    _0 = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
-    _1 = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
-    _2 = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
-    _4 = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
+    @"0" = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
+    @"1" = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
+    @"2" = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
+    @"4" = cv4l2.v4l2_cid_mpeg_video_hevc_size_of_length_field,
 };
 
 pub const MpegVideoFrameSkipMode = enum(u32) {
@@ -1374,30 +1374,30 @@ pub const MpegVideoAv1Profile = enum(u32) {
 };
 
 pub const MpegVideoAv1Level = enum(u32) {
-    _2_0 = cv4l2.v4l2_mpeg_video_av1_level,
-    _2_1 = cv4l2.v4l2_mpeg_video_av1_level,
-    _2_2 = cv4l2.v4l2_mpeg_video_av1_level,
-    _2_3 = cv4l2.v4l2_mpeg_video_av1_level,
-    _3_0 = cv4l2.v4l2_mpeg_video_av1_level,
-    _3_1 = cv4l2.v4l2_mpeg_video_av1_level,
-    _3_2 = cv4l2.v4l2_mpeg_video_av1_level,
-    _3_3 = cv4l2.v4l2_mpeg_video_av1_level,
-    _4_0 = cv4l2.v4l2_mpeg_video_av1_level,
-    _4_1 = cv4l2.v4l2_mpeg_video_av1_level,
-    _4_2 = cv4l2.v4l2_mpeg_video_av1_level,
-    _4_3 = cv4l2.v4l2_mpeg_video_av1_level,
-    _5_0 = cv4l2.v4l2_mpeg_video_av1_level,
-    _5_1 = cv4l2.v4l2_mpeg_video_av1_level,
-    _5_2 = cv4l2.v4l2_mpeg_video_av1_level,
-    _5_3 = cv4l2.v4l2_mpeg_video_av1_level,
-    _6_0 = cv4l2.v4l2_mpeg_video_av1_level,
-    _6_1 = cv4l2.v4l2_mpeg_video_av1_level,
-    _6_2 = cv4l2.v4l2_mpeg_video_av1_level,
-    _6_3 = cv4l2.v4l2_mpeg_video_av1_level,
-    _7_0 = cv4l2.v4l2_mpeg_video_av1_level,
-    _7_1 = cv4l2.v4l2_mpeg_video_av1_level,
-    _7_2 = cv4l2.v4l2_mpeg_video_av1_level,
-    _7_3 = cv4l2.v4l2_mpeg_video_av1_level,
+    @"2_0" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"2_1" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"2_2" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"2_3" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"3_0" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"3_1" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"3_2" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"3_3" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"4_0" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"4_1" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"4_2" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"4_3" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"5_0" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"5_1" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"5_2" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"5_3" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"6_0" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"6_1" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"6_2" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"6_3" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"7_0" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"7_1" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"7_2" = cv4l2.v4l2_mpeg_video_av1_level,
+    @"7_3" = cv4l2.v4l2_mpeg_video_av1_level,
 };
 
 pub const MpegCx2341xVideoSpatialFilterMode = enum(u32) {
@@ -1407,15 +1407,15 @@ pub const MpegCx2341xVideoSpatialFilterMode = enum(u32) {
 
 pub const MpegCx2341xVideoLumaSpatialFilterType = enum(u32) {
     off = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
-    _1d_hor = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
-    _1d_vert = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
-    _2d_hv_separable = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
-    _2d_sym_non_separable = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
+    @"1d_hor" = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
+    @"1d_vert" = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
+    @"2d_hv_separable" = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
+    @"2d_sym_non_separable" = cv4l2.v4l2_mpeg_cx2341x_video_luma_spatial_filter_type,
 };
 
 pub const MpegCx2341xVideoChromaSpatialFilterType = enum(u32) {
     off = cv4l2.v4l2_mpeg_cx2341x_video_chroma_spatial_filter_type,
-    _1d_hor = cv4l2.v4l2_mpeg_cx2341x_video_chroma_spatial_filter_type,
+    @"1d_hor" = cv4l2.v4l2_mpeg_cx2341x_video_chroma_spatial_filter_type,
 };
 
 pub const MpegCx2341xVideoTemporalFilterMode = enum(u32) {
@@ -1501,8 +1501,8 @@ pub const AutoFocusRange = enum(u32) {
 
 pub const Preemphasis = enum(u32) {
     disabled = cv4l2.v4l2_preemphasis,
-    _50_us = cv4l2.v4l2_preemphasis,
-    _75_us = cv4l2.v4l2_preemphasis,
+    @"50_us" = cv4l2.v4l2_preemphasis,
+    @"75_us" = cv4l2.v4l2_preemphasis,
 };
 
 pub const FlashLedMode = enum(u32) {
@@ -1517,11 +1517,11 @@ pub const FlashStrobeSource = enum(u32) {
 };
 
 pub const JpegChromaSubsampling = enum(u32) {
-    _444 = cv4l2.v4l2_jpeg_chroma_subsampling,
-    _422 = cv4l2.v4l2_jpeg_chroma_subsampling,
-    _420 = cv4l2.v4l2_jpeg_chroma_subsampling,
-    _411 = cv4l2.v4l2_jpeg_chroma_subsampling,
-    _410 = cv4l2.v4l2_jpeg_chroma_subsampling,
+    @"444" = cv4l2.v4l2_jpeg_chroma_subsampling,
+    @"422" = cv4l2.v4l2_jpeg_chroma_subsampling,
+    @"420" = cv4l2.v4l2_jpeg_chroma_subsampling,
+    @"411" = cv4l2.v4l2_jpeg_chroma_subsampling,
+    @"410" = cv4l2.v4l2_jpeg_chroma_subsampling,
     gray = cv4l2.v4l2_jpeg_chroma_subsampling,
 };
 
@@ -1546,8 +1546,8 @@ pub const DvItContentType = enum(u32) {
 
 pub const Deemphasis = enum(u32) {
     disabled = cv4l2.v4l2_deemphasis,
-    _50_us = cv4l2.v4l2_deemphasis,
-    _75_us = cv4l2.v4l2_deemphasis,
+    @"50_us" = cv4l2.v4l2_deemphasis,
+    @"75_us" = cv4l2.v4l2_deemphasis,
 };
 
 pub const DetectMdMode = enum(u32) {
@@ -1684,8 +1684,8 @@ pub const Colorspace = enum(u32) {
     smpte240m = cv4l2.v4l2_colorspace,
     rec709 = cv4l2.v4l2_colorspace,
     bt878 = cv4l2.v4l2_colorspace,
-    _470_system_m = cv4l2.v4l2_colorspace,
-    _470_system_bg = cv4l2.v4l2_colorspace,
+    @"470_system_m" = cv4l2.v4l2_colorspace,
+    @"470_system_bg" = cv4l2.v4l2_colorspace,
     jpeg = cv4l2.v4l2_colorspace,
     srgb = cv4l2.v4l2_colorspace,
     oprgb = cv4l2.v4l2_colorspace,
@@ -1696,7 +1696,7 @@ pub const Colorspace = enum(u32) {
 
 pub const XferFunc = enum(u32) {
     default = cv4l2.v4l2_xfer_func,
-    _709 = cv4l2.v4l2_xfer_func,
+    @"709" = cv4l2.v4l2_xfer_func,
     srgb = cv4l2.v4l2_xfer_func,
     oprgb = cv4l2.v4l2_xfer_func,
     smpte240m = cv4l2.v4l2_xfer_func,
@@ -1707,8 +1707,8 @@ pub const XferFunc = enum(u32) {
 
 pub const YcbcrEncoding = enum(u32) {
     default = cv4l2.v4l2_ycbcr_encoding,
-    _601 = cv4l2.v4l2_ycbcr_encoding,
-    _709 = cv4l2.v4l2_ycbcr_encoding,
+    @"601" = cv4l2.v4l2_ycbcr_encoding,
+    @"709" = cv4l2.v4l2_ycbcr_encoding,
     xv601 = cv4l2.v4l2_ycbcr_encoding,
     xv709 = cv4l2.v4l2_ycbcr_encoding,
     sycc = cv4l2.v4l2_ycbcr_encoding,
@@ -1718,8 +1718,8 @@ pub const YcbcrEncoding = enum(u32) {
 };
 
 pub const HsvEncoding = enum(u32) {
-    _180 = cv4l2.v4l2_hsv_encoding,
-    _256 = cv4l2.v4l2_hsv_encoding,
+    @"180" = cv4l2.v4l2_hsv_encoding,
+    @"256" = cv4l2.v4l2_hsv_encoding,
 };
 
 pub const Quantization = enum(u32) {

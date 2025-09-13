@@ -338,7 +338,7 @@ def build_enum(node):
         name = name.removeprefix(prefix)
         name = name.removeprefix(common_prefix)
         if name[0].isdigit():
-            name = f"_{name}"
+            name = f'@"{name}"'
         name = name.lower() 
         if name in RESERVED:
             name = f"{name}_"
