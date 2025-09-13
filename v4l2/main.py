@@ -93,13 +93,14 @@ class CStruct:
 
 
 class CEnum:
-    def __init__(self, name, prefixes, type="u32"):
+    def __init__(self, name, prefixes, type="u32", with_prefix=False):
         self.name = name
         if isinstance(prefixes, str):
             prefixes = [prefixes]
         self.prefixes = prefixes
         self.type = type
         self.members = []
+        self.with_prefix = with_prefix
 
     def add_item(self, name, value):
         if self.empty:
@@ -147,7 +148,11 @@ def build_macro_enums(path, cenums, enums):
         if (cenum := find_macro_enum(cname, cenums)) is None:
             continue
         cenum, prefix = cenum
-        name = cname[len(prefix):].lower()
+        if cenum.with_prefix:
+            name = cname
+        else:
+            name = cname[len(prefix):]
+        name = name.lower()
         if name[0].isdigit():
             name = f"_{name}"
         if (enum := enums.get(cenum.name)) is None:
@@ -227,7 +232,18 @@ RESERVED = {
 }
 
 MACRO_ENUMS = [
-    CEnum("PixelFormat", "V4L2_PIX_FMT_"),
+    CEnum("PixelFmt", "V4L2_PIX_FMT_"),
+    CEnum("MetaFmt", "V4L2_META_FMT_"),
+    CEnum("TouchFmt", "V4L2_TCH_FMT_"),
+    CEnum("SDRFmt", "V4L2_SDR_FMT_"),
+    CEnum("InputType", "V4L2_INPUT_TYPE_"),
+    CEnum("OutputType", "V4L2_OUTPUT_TYPE_"),
+    CEnum("ControlClass", "V4L2_CTRL_CLASS_"),
+    CEnum("ControlID", "V4L2_CID_"),
+    CEnum("ControlWhichValue", "V4L2_CTRL_WHICH_"),
+    CEnum("TimeCodeType", "V4L2_TC_TYPE_"),
+    CEnum("EventType", "V4L2_EVENT_"),
+    CEnum("Interlaced", ["V4L2_DV_PROGRESSIVE", "V4L2_DV_INTERLACED"], with_prefix=True),
     CEnum("IOC", "VIDIOC_"),
 ]
 
