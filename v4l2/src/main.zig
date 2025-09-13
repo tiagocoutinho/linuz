@@ -65,28 +65,11 @@ pub fn main() !void {
         return;
     }
 
-    const u32caps: u32 = @bitCast(cap.capabilities);
-    const u32dev_caps: u32 = @bitCast(cap.device_caps);
-
     // Print the device capabilities
     print("Driver: {s}\n", .{cap.driver});
     print("Card: {s}\n", .{cap.card});
     print("Bus Info: '{s}'\n", .{cap.bus_info});
     print("Version: {d}\n", .{cap.version});
-    print("Capabilities (0x{X}): ", .{u32caps});
-    print_fmt(cap.capabilities);
-    print("\nDevice capabilities (0x{X}): ", .{u32dev_caps});
-    print_fmt(cap.device_caps);
-    print("\nHas streaming: {}", .{cap.device_caps.STREAMING});
-    print("\nHas tunner: {}", .{cap.device_caps.TUNER});
-    print("\n", .{});
-
-    const allocator = std.heap.page_allocator;
-    const names = try getTrueFieldNames(allocator, v4l2.Capabilities, cap.capabilities);
-    defer allocator.free(names);
-    const join = try str.join(allocator, names, ", ");
-    defer allocator.free(join);
-    print("{s}\n", .{join});
-
-    print("\n", .{});
+    print("Capabilities (0x{x}): {f}\n", .{ @as(u32, @bitCast(cap.capabilities)), cap.capabilities });
+    print("Device capabilities (0x{x}): {f}\n", .{ @as(u32, @bitCast(cap.device_caps)), cap.device_caps });
 }

@@ -1301,6 +1301,14 @@ pub const SubdevFormatWhence = enum(u32) {
     active = cv4l2.v4l2_subdev_format_whence,
 };
 
+fn format_bits(value: anytype, writer: anytype) !void {
+    inline for (std.meta.fields(@TypeOf(value))) |field| {
+        if (@field(value, field.name)) {
+            try writer.print("{s}, ", .{field.name});
+        }
+    }
+}
+
 pub const Capabilities = packed struct(u32) {
     VIDEO_CAPTURE: bool, // Is a video capture device
     VIDEO_OUTPUT: bool, // Is a video output device
@@ -1334,6 +1342,15 @@ pub const Capabilities = packed struct(u32) {
     IO_MC: bool, // Is input/output controlled by the media controller
     _RESERVED3: bool,
     DEVICE_CAPS: bool, // sets device capabilities field
+
+    pub fn format(self: Capabilities, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
+};
+
+pub const PixelFormatFlags = packed struct(u32) {
+    PREMUL_ALPHA: bool,
+    SET_CSC: bool,
 };
 
 pub const Edid = extern struct {
@@ -1957,28 +1974,29 @@ pub const Capability = extern struct {
 
 pub const PixFormat = extern struct {
     pub const M0 = extern struct {
-        ycbcr_enc: u32,
-        hsv_enc: u32,
-    };    width: u32,
+        ycbcr_enc: YcbcrEncoding,
+        hsv_enc: HsvEncoding,
+    };
+    width: u32,
     height: u32,
-    pixelformat: u32,
+    pixelformat: PixelFormat,
     field: Field,
     bytesperline: u32,
     sizeimage: u32,
     colorspace: Colorspace,
     priv: u32,
-    flags: u32,
+    flags: PixelFormatFlags,
     m0: PixFormat.M0,
-    quantization: u32,
-    xfer_func: u32,
+    quantization: Quantization,
+    xfer_func: XferFunc,
 };
 
 pub const Fmtdesc = extern struct {
     index: u32,
-    type: u32,
+    type: BufType,
     flags: u32,
     description: [31:0]u8,
-    pixelformat: u32,
+    pixelformat: PixelFormat,
     mbus_code: u32,
     reserved: [3]u32,
 };
@@ -2001,9 +2019,10 @@ pub const Frmsizeenum = extern struct {
     pub const M1 = extern struct {
         discrete: FrmsizeDiscrete,
         stepwise: FrmsizeStepwise,
-    };    index: u32,
+    };
+    index: u32,
     pixel_format: u32,
-    type: u32,
+    type: Frmsizetypes,
     m1: Frmsizeenum.M1,
     reserved: [2]u32,
 };
@@ -2018,11 +2037,12 @@ pub const Frmivalenum = extern struct {
     pub const M2 = extern struct {
         discrete: Fract,
         stepwise: FrmivalStepwise,
-    };    index: u32,
+    };
+    index: u32,
     pixel_format: u32,
     width: u32,
     height: u32,
-    type: u32,
+    type: Frmivaltypes,
     m2: Frmivalenum.M2,
     reserved: [2]u32,
 };
@@ -2034,7 +2054,7 @@ pub const Timecode = extern struct {
     seconds: u8,
     minutes: u8,
     hours: u8,
-    userbits: [3:0]u8,
+    userbits: [4]u8,
 };
 
 pub const Jpegcompression = extern struct {
@@ -2053,7 +2073,7 @@ pub const Requestbuffers = extern struct {
     memory: u32,
     capabilities: u32,
     flags: u8,
-    reserved: [2:0]u8,
+    reserved: [3]u8,
 };
 
 pub const Plane = extern struct {
@@ -2061,7 +2081,8 @@ pub const Plane = extern struct {
         mem_offset: u32,
         userptr: u64,
         fd: i32,
-    };    bytesused: u32,
+    };
+    bytesused: u32,
     length: u32,
     m: Plane.M3,
     data_offset: u32,
@@ -2078,7 +2099,8 @@ pub const Buffer = extern struct {
     pub const M5 = extern struct {
         request_fd: i32,
         reserved: u32,
-    };    index: u32,
+    };
+    index: u32,
     type: u32,
     bytesused: u32,
     flags: u32,
@@ -2106,13 +2128,14 @@ pub const Framebuffer = extern struct {
     pub const M6 = extern struct {
         width: u32,
         height: u32,
-        pixelformat: u32,
+        pixelformat: PixelFormat,
         field: u32,
         bytesperline: u32,
         sizeimage: u32,
         colorspace: u32,
         priv: u32,
-    };    capability: u32,
+    };
+    capability: u32,
     flags: u32,
     base: *null,
     fmt: M6,
@@ -2200,14 +2223,15 @@ pub const BtTimings = extern struct {
     picture_aspect: Fract,
     cea861_vic: u8,
     hdmi_vic: u8,
-    reserved: [45:0]u8,
+    reserved: [46]u8,
 };
 
 pub const DvTimings = extern struct {
     pub const M7 = extern struct {
         bt: BtTimings,
         reserved: [32]u32,
-    };    type: u32,
+    };
+    type: u32,
     m7: DvTimings.M7,
 };
 
@@ -2234,7 +2258,8 @@ pub const DvTimingsCap = extern struct {
     pub const M8 = extern struct {
         bt: BtTimingsCap,
         raw_data: [32]u32,
-    };    type: u32,
+    };
+    type: u32,
     pad: u32,
     reserved: [2]u32,
     m8: DvTimingsCap.M8,
@@ -2304,7 +2329,8 @@ pub const ExtControl = extern struct {
         p_hdr10_cll_info: *CtrlHdr10CllInfo,
         p_hdr10_mastering_display: *CtrlHdr10MasteringDisplay,
         ptr: *null,
-    };    id: u32,
+    };
+    id: u32,
     size: u32,
     reserved2: [1]u32,
     m9: ExtControl.M9,
@@ -2314,7 +2340,8 @@ pub const ExtControls = extern struct {
     pub const M10 = extern struct {
         ctrl_class: u32,
         which: u32,
-    };    m10: ExtControls.M10,
+    };
+    m10: ExtControls.M10,
     count: u32,
     error_idx: u32,
     request_fd: i32,
@@ -2354,7 +2381,8 @@ pub const Querymenu = extern struct {
     pub const M11 = extern struct {
         name: [31:0]u8,
         value: i64,
-    };    id: u32,
+    };
+    id: u32,
     index: u32,
     m11: Querymenu.M11,
     reserved: u32,
@@ -2455,8 +2483,10 @@ pub const EncoderCmd = extern struct {
     pub const M12 = extern struct {
         pub const M21 = extern struct {
             data: [8]u32,
-        };    raw: M21,
-    };    cmd: u32,
+        };
+        raw: M21,
+    };
+    cmd: u32,
     flags: u32,
     m12: EncoderCmd.M12,
 };
@@ -2472,10 +2502,12 @@ pub const DecoderCmd = extern struct {
         };
         pub const M24 = extern struct {
             data: [16]u32,
-        };    stop: M22,
+        };
+        stop: M22,
         start: M23,
         raw: M24,
-    };    cmd: u32,
+    };
+    cmd: u32,
     flags: u32,
     m13: DecoderCmd.M13,
 };
@@ -2531,7 +2563,8 @@ pub const MpegVbiFmtIvtv = extern struct {
     pub const M14 = extern struct {
         itv0: MpegVbiItv0,
         ITV0: Mpegvbiitv0,
-    };    magic: [3:0]u8,
+    };
+    magic: [3:0]u8,
     m14: MpegVbiFmtIvtv.M14,
 };
 
@@ -2545,9 +2578,10 @@ pub const PixFormatMplane = extern struct {
     pub const M15 = extern struct {
         ycbcr_enc: u8,
         hsv_enc: u8,
-    };    width: u32,
+    };
+    width: u32,
     height: u32,
-    pixelformat: u32,
+    pixelformat: PixelFormat,
     field: u32,
     colorspace: u32,
     plane_fmt: [8]PlanePixFormat,
@@ -2556,13 +2590,13 @@ pub const PixFormatMplane = extern struct {
     m15: PixFormatMplane.M15,
     quantization: u8,
     xfer_func: u8,
-    reserved: [6:0]u8,
+    reserved: [7]u8,
 };
 
 pub const SdrFormat = extern struct {
-    pixelformat: u32,
+    pixelformat: PixelFormat,
     buffersize: u32,
-    reserved: [23:0]u8,
+    reserved: [24]u8,
 };
 
 pub const MetaFormat = extern struct {
@@ -2580,7 +2614,8 @@ pub const Format = extern struct {
         sdr: SdrFormat,
         meta: MetaFormat,
         raw_data: [199:0]u8,
-    };    type: u32,
+    };
+    type: u32,
     fmt: Format.M16,
 };
 
@@ -2589,7 +2624,8 @@ pub const Streamparm = extern struct {
         capture: Captureparm,
         output: Outputparm,
         raw_data: [199:0]u8,
-    };    type: u32,
+    };
+    type: u32,
     parm: Streamparm.M17,
 };
 
@@ -2601,7 +2637,8 @@ pub const EventCtrl = extern struct {
     pub const M18 = extern struct {
         value: i32,
         value64: i64,
-    };    changes: u32,
+    };
+    changes: u32,
     type: u32,
     m18: EventCtrl.M18,
     flags: u32,
@@ -2633,7 +2670,8 @@ pub const Event = extern struct {
         src_change: EventSrcChange,
         motion_det: EventMotionDet,
         data: [63:0]u8,
-    };    type: u32,
+    };
+    type: u32,
     u: Event.M19,
     pending: u32,
     sequence: u32,
@@ -2653,7 +2691,8 @@ pub const DbgMatch = extern struct {
     pub const M20 = extern struct {
         addr: u32,
         name: [32]i8,
-    };    type: u32,
+    };
+    type: u32,
     m20: DbgMatch.M20,
 };
 
@@ -2686,7 +2725,8 @@ pub const MbusFramefmt = extern struct {
     pub const M25 = extern struct {
         ycbcr_enc: u16,
         hsv_enc: u16,
-    };    width: u32,
+    };
+    width: u32,
     height: u32,
     code: u32,
     field: u32,
@@ -2792,5 +2832,3 @@ pub const SubdevRouting = extern struct {
 pub const SubdevClientCapability = extern struct {
     capabilities: u64,
 };
-
-
