@@ -8,7 +8,7 @@ const cv4l2 = @cImport({
     @cInclude("linux/v4l2-subdev.h");
 });
 
-const Device = @import("./device.zig");
+pub const Device = @import("./device.zig");
 
 const timeval = std.c.timeval;
 const timespec = std.c.timespec;
@@ -1918,6 +1918,10 @@ pub const Capabilities = packed struct(u32) {
     pub fn format(self: Capabilities, writer: anytype) !void {
         try format_bits(self, writer);
     }
+
+    pub inline fn toInt(self: Capabilities) u32 {
+        return @as(u32, @bitCast(self));
+    }
 };
 
 pub const PixelFormatFlags = packed struct(u32) {
@@ -2538,7 +2542,7 @@ pub const Capability = extern struct {
     driver: [15:0]u8,
     card: [31:0]u8,
     bus_info: [31:0]u8,
-    version: u32,
+    version: extern struct { patch: u8, minor: u8, major: u16 },
     capabilities: Capabilities,
     device_caps: Capabilities,
     reserved: [3]u32,

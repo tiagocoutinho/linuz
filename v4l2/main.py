@@ -260,7 +260,7 @@ const cv4l2 = @cImport({{
 {cincludes}
 }});
 
-const Device = @import("./device.zig");
+pub const Device = @import("./device.zig");
 
 const timeval = std.c.timeval;
 const timespec = std.c.timespec;
