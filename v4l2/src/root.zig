@@ -2538,11 +2538,29 @@ pub const Area = extern struct {
     height: u32,
 };
 
+pub const Version = extern struct {
+    patch: u8,
+    minor: u8,
+    major: u16,
+
+    pub fn toInt(self: Version) u32 {
+        return @as(u32, @bitCast(self));
+    }
+
+    pub fn format(self: Version, writer: anytype) !void {
+        try writer.print("{d}.{d}.{d}", .{ self.major, self.minor, self.patch });
+    }
+
+    pub fn formatNumber(self: Version, writer: anytype, _: std.fmt.Number) !void {
+        try writer.print("{d}", .{self.toInt()});
+    }
+};
+
 pub const Capability = extern struct {
     driver: [15:0]u8,
     card: [31:0]u8,
     bus_info: [31:0]u8,
-    version: extern struct { patch: u8, minor: u8, major: u16 },
+    version: Version,
     capabilities: Capabilities,
     device_caps: Capabilities,
     reserved: [3]u32,
@@ -3407,4 +3425,39 @@ pub const SubdevRouting = extern struct {
 
 pub const SubdevClientCapability = extern struct {
     capabilities: u64,
+};
+
+pub const PathIterator = struct {
+    dir: std.fs.Dir,
+    iterator: std.fs.Dir.Iterator,
+
+    pub fn init() !PathIterator {
+        const dir = try std.fs.openDirAbsolute("/dev", .{ .iterate = true });
+        return PathIterator{
+            .dir = dir,
+            .iterator = dir.iterate(),
+        };
+    }
+
+    pub fn deinit(self: *PathIterator) void {
+        self.dir.close();
+    }
+
+    /// Returns the next V4L2 device path or null if no more devices are found.
+    /// The caller is responsible for freeing the returned path.
+    pub fn next(self: *PathIterator, allocator: std.mem.Allocator) !?[]u8 {
+        while (try self.iterator.next()) |entry| {
+            // Check for entries starting with "video" followed by digits
+            if (!std.mem.startsWith(u8, entry.name, "video")) {
+                continue;
+            }
+            for (entry.name["video".len..]) |c| {
+                if (!std.ascii.isDigit(c)) {
+                    continue;
+                }
+            }
+            return try std.fs.path.join(allocator, &[_][]const u8{ "/dev", entry.name });
+        }
+        return null;
+    }
 };

@@ -1,0 +1,36 @@
+const std = @import("std");
+const v4l2 = @import("./root.zig");
+
+const Fd = std.posix.fd_t;
+const linux = std.os.linux;
+const PREFIX = "/dev/video";
+const IOC = v4l2.IOC;
+
+pub fn getIndex(path: []const u8) !u8 {
+    return try std.fmt.parseInt(u8, path[PREFIX.len..], 10);
+}
+
+pub fn ioctl(fd: Fd, request: v4l2.IOC, arg: *anyopaque) !usize {
+    const ret = linux.ioctl(fd, @intFromEnum(request), @intFromPtr(arg));
+    if (ret < 0) {
+        return switch (std.os.errno(ret)) {
+            .INVAL => error.InvalidArgument,
+            .BADF => error.InvalidFileDescriptor,
+            .NOTTY => error.NotADevice,
+            else => error.IoctlFailed,
+        };
+    }
+    return ret;
+}
+
+pub fn queryCapability(fd: Fd) !v4l2.Capability {
+    var cap: v4l2.Capability = undefined;
+    _ = try ioctl(fd, IOC.querycap, &cap);
+    return cap;
+}
+
+pub fn getFormat(fd: Fd, buffer_type: v4l2.BufType) !v4l2.Format {
+    var fmt: v4l2.Format = .{ .type= @as(u32, buffer_type)};
+    _ = try ioctl(fd, IOC.g_fmt, &fmt);
+    return fmt;
+}
