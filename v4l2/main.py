@@ -260,7 +260,10 @@ const cv4l2 = @cImport({{
 {cincludes}
 }});
 
+pub const func = @import("./func.zig");
 pub const Device = @import("./device.zig");
+
+pub const PathIterator = func.PathIterator;
 
 const timeval = std.c.timeval;
 const timespec = std.c.timespec;
@@ -334,16 +337,17 @@ def build_enum(node):
     members = []
     values = set()
     for child in node:
-        name = child.get("name")
-        name = name.removeprefix(prefix)
-        name = name.removeprefix(common_prefix)
-        if name[0].isdigit():
-            name = f'@"{name}"'
-        name = name.lower() 
-        if name in RESERVED:
-            name = f"{name}_"
+        child_cname = child.get("name")
+        child_name = child_cname
+        child_name = child_name.removeprefix(prefix)
+        child_name = child_name.removeprefix(common_prefix)
+        if child_name[0].isdigit():
+            child_name = f"_{child_name}"
+        child_name = child_name.lower() 
+        if child_name in RESERVED:
+            child_name = f"{child_name}_"
         ivalue = int(child.get("init"))
-        members.append((name, f"cv4l2.{cname}"))
+        members.append((child_name, f"cv4l2.{child_cname}"))
         values.add(ivalue)
     size = node.get("size")
     type_ = ("i" if min(values) < 0 else "u") + size

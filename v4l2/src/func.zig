@@ -30,7 +30,42 @@ pub fn queryCapability(fd: Fd) !v4l2.Capability {
 }
 
 pub fn getFormat(fd: Fd, buffer_type: v4l2.BufType) !v4l2.Format {
-    var fmt: v4l2.Format = .{ .type= @as(u32, buffer_type)};
+    var fmt: v4l2.Format = .{ .type = @as(u32, buffer_type) };
     _ = try ioctl(fd, IOC.g_fmt, &fmt);
     return fmt;
 }
+
+pub const PathIterator = struct {
+    dir: std.fs.Dir,
+    iterator: std.fs.Dir.Iterator,
+
+    pub fn init() !PathIterator {
+        const dir = try std.fs.openDirAbsolute("/dev", .{ .iterate = true });
+        return PathIterator{
+            .dir = dir,
+            .iterator = dir.iterate(),
+        };
+    }
+
+    pub fn deinit(self: *PathIterator) void {
+        self.dir.close();
+    }
+
+    /// Returns the next V4L2 device path or null if no more devices are found.
+    /// The caller is responsible for freeing the returned path.
+    pub fn next(self: *PathIterator, allocator: std.mem.Allocator) !?[]u8 {
+        while (try self.iterator.next()) |entry| {
+            // Check for entries starting with "video" followed by digits
+            if (!std.mem.startsWith(u8, entry.name, "video")) {
+                continue;
+            }
+            for (entry.name["video".len..]) |c| {
+                if (!std.ascii.isDigit(c)) {
+                    continue;
+                }
+            }
+            return try std.fs.path.join(allocator, &[_][]const u8{ "/dev", entry.name });
+        }
+        return null;
+    }
+};
