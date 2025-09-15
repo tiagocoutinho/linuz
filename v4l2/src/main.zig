@@ -7,11 +7,15 @@ const IOC = v4l2.IOC;
 const linux = std.os.linux;
 
 pub fn main() !void {
-    const dev = try v4l2.Device.initFromNumber(0);
+    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    defer _ = gpa.deinit();
+    const allocator = gpa.allocator();
+
+    const dev = try v4l2.Device.fromId(allocator, 0);
     defer dev.deinit();
 
     var path: [std.fs.max_path_bytes]u8 = undefined;
-    const cap = try dev.capability();
+    const cap = try dev.queryCapability();
     print("Path: {s}\n", .{try dev.getPath(&path)});
     print("Index: {d}\n", .{try dev.getIndex()});
     print("Driver: {s}\n", .{cap.driver});
