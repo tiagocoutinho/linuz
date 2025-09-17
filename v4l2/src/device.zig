@@ -13,9 +13,9 @@ filename: []const u8,
 index: u8,
 
 pub fn init(allocator: Allocator, path: []const u8) !Device {
-    return Device{ 
-        .allocator = allocator, 
-        .fd = try std.posix.open(path, .{ .ACCMODE = .RDWR, .NONBLOCK = true }, 0o664), 
+    return Device{
+        .allocator = allocator,
+        .fd = try std.posix.open(path, .{ .ACCMODE = .RDWR, .NONBLOCK = false }, 0o664),
         .filename = try allocator.dupe(u8, path),
         .index = try func.getIndex(path),
     };
@@ -51,3 +51,36 @@ pub fn queryCapability(self: Device) !v4l2.Capability {
 pub fn getFormat(self: Device, buffer_type: v4l2.BufType) !v4l2.Format {
     return func.getFormat(self.fd, buffer_type);
 }
+
+pub fn requestBuffers(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
+    return func.requestBuffers(self.fd, buffer_type, memory, count);
+}
+
+pub fn queryBuffer(self: Device, buffer_type: v4l2.BufType, index: u32) !v4l2.Buffer {
+    return func.queryBuffer(self.fd, buffer_type, index);
+}
+
+pub fn enqueueBufferRaw(self: Device, buffer: *v4l2.Buffer) !void {
+    return func.enqueueBufferRaw(self.fd, buffer);
+}
+
+pub fn enqueueBuffer(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, index: u32, size: u32) !v4l2.Buffer {
+    return func.enqueueBuffer(self.fd, buffer_type, memory, index, size);
+}
+
+pub fn dequeueBuffer(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory) !v4l2.Buffer {
+    return try func.dequeueBuffer(self.fd, buffer_type, memory);
+}
+
+pub fn mmapBuffer(self: Device, buffer: *v4l2.Buffer) ![]u8 {
+    return func.mmapBuffer(self.fd, buffer);
+}
+
+pub fn streamOn(self: Device, buffer_type: v4l2.BufType) !void {
+    try func.streamOn(self.fd, buffer_type);
+}
+
+pub fn streamOff(self: Device, buffer_type: v4l2.BufType) !void {
+    try func.streamOff(self.fd, buffer_type);
+}
+

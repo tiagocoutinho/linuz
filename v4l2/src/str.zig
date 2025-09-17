@@ -16,10 +16,10 @@ pub fn join(allocator: std.mem.Allocator, strings: []const []const u8, delimiter
 
     // Copy strings and delimiters
     for (strings, 0..) |s, i| {
-        @memcpy(result[offset..offset + s.len], s);
+        @memcpy(result[offset .. offset + s.len], s);
         offset += s.len;
         if (i < strings.len - 1) {
-            @memcpy(result[offset..offset + delimiter.len], delimiter);
+            @memcpy(result[offset .. offset + delimiter.len], delimiter);
             offset += delimiter.len;
         }
     }
