@@ -51,4 +51,32 @@ pub fn build(b: *std.Build) void {
     if (b.args) |args| {
         ray_cmd.addArgs(args);
     }
+
+    const capy_dep = b.dependency("capy", .{
+        .target = target,
+        .optimize = optimize,
+        .app_name = @as([]const u8, "Your Application"),
+    });
+    const capy = capy_dep.module("capy");
+    const capyapp = b.addExecutable(.{
+        .name = "capyapp",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/capy.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "v4l2", .module = mod },
+                .{ .name = "capy", .module = capy },
+            },
+        }),
+    });
+    b.installArtifact(capyapp);
+
+    const capy_step = b.step("capy", "Run the capy app");
+    const capy_cmd = b.addRunArtifact(capyapp);
+    capy_step.dependOn(&capy_cmd.step);
+    capy_cmd.step.dependOn(b.getInstallStep());
+    if (b.args) |args| {
+        capy_cmd.addArgs(args);
+    }
 }

@@ -7,7 +7,7 @@ const IOC = v4l2.IOC;
 const linux = std.os.linux;
 
 pub const std_options: std.Options = .{
-    .log_level = .info,
+    .log_level = .debug,
 };
 
 pub fn main() !void {
@@ -21,6 +21,12 @@ pub fn main() !void {
     const stream = try cap.stream();
     defer stream.deinit();
 
+    var formats = std.ArrayList(v4l2.Fmtdesc).init(allocator);
+    try cap.getFormats(&formats);
+    print("Formats:\n", .{});
+    for (formats.items) |format| {
+        print("  [{}] {s} {s}\n", .{format.index, @tagName(format.pixelformat), format.description});
+    }
     while (true) {
         const frame = try stream.read();
         print("Frame {f}\n", .{frame});

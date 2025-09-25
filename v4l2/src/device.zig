@@ -52,6 +52,18 @@ pub fn getFormat(self: Device, buffer_type: v4l2.BufType) !v4l2.Format {
     return func.getFormat(self.fd, buffer_type);
 }
 
+pub fn setFormat(self: Device, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixFormat) !v4l2.Format {
+    return func.setFormat(self.fd, buffer_type, width, height, pixel_format);
+}
+
+pub fn getFormats(self: Device, buffer_type: v4l2.BufType, results: *std.ArrayList(v4l2.Fmtdesc)) !void {
+    return func.getFormats(self.fd, buffer_type, results);
+}
+
+//pub fn queryFormats(self: Device, buffer_type: v4l2.BufType) {
+//    const iter = ioctl
+//}
+
 pub fn requestBuffers(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
     return func.requestBuffers(self.fd, buffer_type, memory, count);
 }
@@ -83,4 +95,3 @@ pub fn streamOn(self: Device, buffer_type: v4l2.BufType) !void {
 pub fn streamOff(self: Device, buffer_type: v4l2.BufType) !void {
     try func.streamOff(self.fd, buffer_type);
 }
-

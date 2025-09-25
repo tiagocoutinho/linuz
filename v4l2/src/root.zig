@@ -1879,11 +1879,13 @@ pub const SubdevFormatWhence = enum(u32) {
 };
 
 fn format_bits(value: anytype, writer: anytype) !void {
+    try writer.print("[", .{});
     inline for (std.meta.fields(@TypeOf(value))) |field| {
         if (@field(value, field.name)) {
             try writer.print("{s}, ", .{field.name});
         }
     }
+    try writer.print("]", .{});
 }
 
 pub const Capabilities = packed struct(u32) {
@@ -1920,7 +1922,7 @@ pub const Capabilities = packed struct(u32) {
     _RESERVED3: bool,
     DEVICE_CAPS: bool, // sets device capabilities field
 
-    pub fn format(self: Capabilities, writer: anytype) !void {
+    pub fn format(self: Capabilities, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
         try format_bits(self, writer);
     }
 
@@ -1962,6 +1964,10 @@ pub const BufferCapabilities = packed struct(u32) {
     _reserved21: bool,
     _reserved22: bool,
     _reserved23: bool,
+
+    pub fn format(self: BufferCapabilities, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
 };
 
 pub const BufferFlags = packed struct(u32) {
@@ -1997,6 +2003,49 @@ pub const BufferFlags = packed struct(u32) {
     _reserved14: bool,
     _reserved15: bool,
     request_fd: bool,
+
+    pub fn format(self: BufferFlags, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
+};
+
+pub const FmtFlags = packed struct(u32) {
+    compressed: bool,
+    emulated: bool,
+    continuous_bytestream: bool,
+    dyn_resolution: bool,
+    enc_cap_frame_interval: bool,
+    csc_colorspace: bool,
+    csc_xfer_func: bool,
+    csc_ycbcr_enc: bool, // == V4L2_FMT_FLAG_CSC_YCBCR_ENC == V4L2_FMT_FLAG_CSC_HSV_ENC
+    csc_quantization: bool,
+    _reserved9: bool,
+    _reserved10: bool,
+    _reserved11: bool,
+    _reserved12: bool,
+    _reserved13: bool,
+    _reserved14: bool,
+    _reserved15: bool,
+    _reserved16: bool,
+    _reserved17: bool,
+    _reserved18: bool,
+    _reserved19: bool,
+    _reserved20: bool,
+    _reserved21: bool,
+    _reserved22: bool,
+    _reserved23: bool,
+    _reserved24: bool,
+    _reserved25: bool,
+    _reserved26: bool,
+    _reserved27: bool,
+    _reserved28: bool,
+    _reserved29: bool,
+    _reserved30: bool,
+    _reserved31: bool,
+
+    pub fn format(self: FmtFlags, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
 };
 
 pub const PixelFormatFlags = extern struct {
@@ -2668,11 +2717,24 @@ pub const PixFormat = extern struct {
 pub const Fmtdesc = extern struct {
     index: u32,
     type: BufType,
-    flags: u32,
+    flags: FmtFlags,
     description: [31:0]u8,
     pixelformat: PixelFmt,
     mbus_code: u32,
     reserved: [3]u32,
+
+    pub fn format(self: Fmtdesc, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+        try writer.writeAll(".{ ");
+        try writer.print(".index = {}, .type = {s}, .flags = {}, .description = {s}, .pixelformat = {s}, .mbus_code = {}", .{
+            self.index,
+            @tagName(self.type),
+            self.flags,
+            self.description,
+            @tagName(self.pixelformat),
+            self.mbus_code,
+        });
+        try writer.writeAll(" }");
+    }
 };
 
 pub const FrmsizeDiscrete = extern struct {

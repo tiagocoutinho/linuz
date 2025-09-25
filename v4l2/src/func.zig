@@ -1,30 +1,15 @@
 const std = @import("std");
 const v4l2 = @import("./root.zig");
+const ioctllib = @import("./ioctl.zig");
 
 const Fd = std.posix.fd_t;
 const linux = std.os.linux;
 const PREFIX = "/dev/video";
 const IOC = v4l2.IOC;
+const ioctl = ioctllib.ioctl;
 
 pub fn getIndex(path: []const u8) !u8 {
     return try std.fmt.parseInt(u8, path[PREFIX.len..], 10);
-}
-
-pub fn ioctlRaw(fd: Fd, request: v4l2.IOC, arg: usize) !void {
-    const ret = linux.ioctl(fd, @intFromEnum(request), arg);
-    std.log.debug("ioctl fd={} request={} = {}", .{ fd, request, ret });
-    if (ret != 0) {
-        return switch (std.posix.errno(ret)) {
-            .INVAL => error.InvalidArgument,
-            .BADF => error.InvalidFileDescriptor,
-            .NOTTY => error.NotADevice,
-            else => error.IoctlFailed,
-        };
-    }
-}
-
-pub fn ioctl(fd: Fd, request: v4l2.IOC, arg: *anyopaque) !void {
-    try ioctlRaw(fd, request, @intFromPtr(arg));
 }
 
 pub fn queryCapability(fd: Fd) !v4l2.Capability {
@@ -38,6 +23,27 @@ pub fn getFormat(fd: Fd, buffer_type: v4l2.BufType) !v4l2.Format {
     fmt.type = buffer_type;
     try ioctl(fd, IOC.g_fmt, &fmt);
     return fmt;
+}
+
+pub fn getFormats(fd: Fd, buffer_type: v4l2.BufType, results: *std.ArrayList(v4l2.Fmtdesc)) !void {
+    var fmt: v4l2.Fmtdesc = undefined;
+    fmt.type = buffer_type;
+    var iter = ioctllib.Iterator(v4l2.Fmtdesc).init(fd, IOC.enum_fmt, fmt);
+    while (try iter.next()) |r| {
+        try results.append(r);
+    }
+}
+
+pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !v4l2.Format {
+    var fmt: v4l2.Format = undefined;
+    fmt.type = buffer_type;
+    fmt.fmt.pix.pixelformat = pixel_format;
+    fmt.fmt.pix.field = v4l2.Field.any;
+    fmt.fmt.pix.width = width;
+    fmt.fmt.pix.height = height;
+    fmt.fmt.pix.bytesperline = 0;
+    fmt.fmt.pix.sizeimage = 0;
+    try ioctl(fd, IOC.s_fmt, &fmt);
 }
 
 pub fn requestBuffers(fd: Fd, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
@@ -96,11 +102,11 @@ pub fn mmapBuffer(fd: Fd, buffer: *v4l2.Buffer) ![]u8 {
 }
 
 pub fn streamOn(fd: Fd, buffer_type: v4l2.BufType) !void {
-    try ioctlRaw(fd, IOC.streamon, @intFromPtr(&buffer_type));
+    try ioctl(fd, IOC.streamon, @constCast(&buffer_type));
 }
 
 pub fn streamOff(fd: Fd, buffer_type: v4l2.BufType) !void {
-    try ioctlRaw(fd, IOC.streamoff, @intFromPtr(&buffer_type));
+    try ioctl(fd, IOC.streamoff, @constCast(&buffer_type));
 }
 
 pub const PathIterator = struct {

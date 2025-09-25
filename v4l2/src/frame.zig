@@ -30,5 +30,5 @@ pub fn frameNb(self: Frame) u32 {
 }
 
 pub fn format(self: Frame, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
-    try writer.print("{}x{} {} #{} size={} bytes", .{ self.width(), self.height(), self.pixelFormat(), self.frameNb(), self.size() });
+    try writer.print("#{} {}x{} {s} size={} bytes", .{ self.frameNb(), self.width(), self.height(), @tagName(self.pixelFormat()), self.size() });
 }

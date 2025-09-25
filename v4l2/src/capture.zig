@@ -3,10 +3,12 @@ const v4l2 = @import("./root.zig");
 
 const Device = v4l2.Device;
 const BufType = v4l2.BufType;
+const PixFormat = v4l2.PixFormat;
 const Format = v4l2.Format;
 const Memory = v4l2.Memory;
 const Stream = v4l2.Stream;
 const BufferManager = v4l2.BufferManager;
+const video_capture = BufType.video_capture;
 const VideoCapture = @This();
 
 device: Device,
@@ -22,7 +24,15 @@ pub fn init(device: Device, memory: Memory, nb_buffers: u8) VideoCapture {
 }
 
 pub fn getFormat(self: VideoCapture) !Format {
-    return try self.device.getFormat(BufType.video_capture);
+    return self.device.getFormat(video_capture);
+}
+
+pub fn setFormat(self: VideoCapture, width: u32, height: u32, pixel_format: PixFormat) !Format {
+    return self.device.setFormat(video_capture, width, height, pixel_format);
+}
+
+pub fn getFormats(self: VideoCapture, results: *std.ArrayList(v4l2.Fmtdesc)) !void {
+    return self.device.getFormats(video_capture, results);
 }
 
 pub fn streamOn(self: VideoCapture) !void {
@@ -34,9 +44,9 @@ pub fn streamOff(self: VideoCapture) !void {
 }
 
 pub fn stream(self: VideoCapture) !Stream {
-    return try Stream.init(self);
+    return Stream.init(self);
 }
 
 pub fn buffer(self: VideoCapture) !BufferManager {
-    return try BufferManager.init(self.device, BufType.video_capture, self.memory, self.nb_buffers);
+    return BufferManager.init(self.device, BufType.video_capture, self.memory, self.nb_buffers);
 }
