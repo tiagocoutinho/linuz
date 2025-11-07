@@ -2753,7 +2753,7 @@ pub const FrmsizeStepwise = extern struct {
 
 pub const Frmsizeenum = extern struct {
     index: u32,
-    pixel_format: u32,
+    pixel_format: PixelFmt,
     type: Frmsizetypes,
     m: extern union {
         discrete: FrmsizeDiscrete,
@@ -2770,7 +2770,7 @@ pub const FrmivalStepwise = extern struct {
 
 pub const Frmivalenum = extern struct {
     index: u32,
-    pixel_format: u32,
+    pixel_format: PixelFmt,
     width: u32,
     height: u32,
     type: Frmivaltypes,
@@ -3283,7 +3283,7 @@ pub const Mpegvbiitv0 = extern struct {
 };
 
 pub const MpegVbiFmtIvtv = extern struct {
-    magic: [3:0]u8,
+    magic: [4]u8,
     m: extern union {
         itv0: MpegVbiItv0,
         ITV0: Mpegvbiitv0,
@@ -3335,16 +3335,16 @@ pub const Format = extern struct {
         sliced: SlicedVbiFormat,
         sdr: SdrFormat,
         meta: MetaFormat,
-        raw_data: [199:0]u8,
+        raw_data: [200]u8,
     },
 };
 
 pub const Streamparm = extern struct {
-    type: u32,
+    type: BufType,
     parm: extern union {
         capture: Captureparm,
         output: Outputparm,
-        raw_data: [199:0]u8,
+        raw_data: [200]u8,
     },
 };
 

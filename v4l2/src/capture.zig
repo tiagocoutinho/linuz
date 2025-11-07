@@ -31,8 +31,24 @@ pub fn setFormat(self: VideoCapture, width: u32, height: u32, pixel_format: PixF
     return self.device.setFormat(video_capture, width, height, pixel_format);
 }
 
+pub fn getFPS(self: VideoCapture) !f64 {
+    return self.device.getFPS(video_capture);
+}
+
+pub fn setFPS(self: VideoCapture, fps: f64) !void {
+    return self.device.setFPS(video_capture, fps);
+}
+
 pub fn getFormats(self: VideoCapture, results: *std.ArrayList(v4l2.Fmtdesc)) !void {
     return self.device.getFormats(video_capture, results);
+}
+
+pub fn getFrameSizes(self: VideoCapture, pixel_format: v4l2.PixelFmt, results: *std.ArrayList(v4l2.Frmsizeenum)) !void {
+    return self.device.getFrameSizes(pixel_format, results);
+}
+
+pub fn getFrameIntervals(self: VideoCapture, pixel_format: v4l2.PixelFmt, width: u32, height: u32, results: *std.ArrayList(v4l2.Frmivalenum)) !void {
+    return self.device.getFrameIntervals(pixel_format, width, height, results);
 }
 
 pub fn streamOn(self: VideoCapture) !void {

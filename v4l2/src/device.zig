@@ -56,10 +56,25 @@ pub fn setFormat(self: Device, buffer_type: v4l2.BufType, width: u32, height: u3
     return func.setFormat(self.fd, buffer_type, width, height, pixel_format);
 }
 
+pub fn getFPS(self: Device, buffer_type: v4l2.BufType) !f64 {
+    return func.getFPS(self.fd, buffer_type);
+}
+
+pub fn setFPS(self: Device, buffer_type: v4l2.BufType, fps: f64) !void {
+    return func.setFPS(self.fd, buffer_type, fps);
+}
+
 pub fn getFormats(self: Device, buffer_type: v4l2.BufType, results: *std.ArrayList(v4l2.Fmtdesc)) !void {
     return func.getFormats(self.fd, buffer_type, results);
 }
 
+pub fn getFrameSizes(self: Device, pixel_format: v4l2.PixelFmt, results: *std.ArrayList(v4l2.Frmsizeenum)) !void {
+    return func.getFrameSizes(self.fd, pixel_format, results);
+}
+
+pub fn getFrameIntervals(self: Device, pixel_format: v4l2.PixelFmt, width: u32, height: u32, results: *std.ArrayList(v4l2.Frmivalenum)) !void {
+    return func.getFrameIntervals(self.fd, pixel_format, width, height, results);
+}
 //pub fn queryFormats(self: Device, buffer_type: v4l2.BufType) {
 //    const iter = ioctl
 //}

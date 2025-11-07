@@ -6,19 +6,15 @@ pub fn main() !void {
     defer capy.deinit();
 
     var window = try capy.Window.init();
-    try window.set(
-        capy.column(.{ .spacing = 10 }, .{ // have 10px spacing between each column's element
-            capy.row(.{ .spacing = 5 }, .{ // have 5px spacing between each row's element
-                capy.button(.{ .label = "Save", .onclick = @ptrCast(&buttonClicked) }),
-                capy.button(.{ .label = "Run",  .onclick = @ptrCast(&buttonClicked) })
-            }),
-            // 'expanded' means the widget will take all the space it can
-            // in the parent container
-            capy.expanded(
-                capy.textArea(.{ .text = "Hello World!" })
-            )
-        })
-    );
+    try window.set(capy.column(.{ .spacing = 10 }, .{ // have 10px spacing between each column's element
+        capy.row(.{ .spacing = 5 }, .{ // have 5px spacing between each row's element
+            capy.button(.{ .label = "Save", .onclick = @ptrCast(&buttonClicked) }),
+            capy.button(.{ .label = "Run", .onclick = @ptrCast(&buttonClicked) }),
+        }),
+        // 'expanded' means the widget will take all the space it can
+        // in the parent container
+        capy.expanded(capy.textArea(.{ .text = "Hello World!" })),
+    }));
 
     window.setPreferredSize(800, 600);
     window.show();

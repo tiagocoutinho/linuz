@@ -24,7 +24,7 @@ pub fn main() !void {
     const caps = try dev.queryCapability();
     const video_capture = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
     const fmt = try video_capture.getFormat();
-    const screenWidth =fmt.fmt.pix.width + 40;
+    const screenWidth = fmt.fmt.pix.width + 40;
     const screenHeight = fmt.fmt.pix.height + 40 + 50;
 
     ray.InitWindow(@intCast(screenWidth), @intCast(screenHeight), "V4L2");
