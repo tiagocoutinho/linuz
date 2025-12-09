@@ -1,6 +1,5 @@
 const std = @import("std");
-const v4l2 = @import("./root.zig");
-const str = @import("./str.zig");
+const v4l2 = @import("v4l2");
 const ray = @cImport({
     @cInclude("raylib.h");
 });
@@ -19,10 +18,12 @@ pub fn main() !void {
     const allocator = gpa.allocator();
     ray.SetTraceLogLevel(ray.LOG_WARNING);
 
-    const dev = try v4l2.Device.fromId(allocator, 0);
+    const dev = try v4l2.Device.fromId(allocator, 10);
     defer dev.deinit();
     const caps = try dev.queryCapability();
     const video_capture = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
+    _ = try video_capture.setFormat(1920, 1080, v4l2.PixelFmt.grey);
+    try video_capture.setTimePerFrame(.{ .numerator = 1, .denominator = 120 });
     const fmt = try video_capture.getFormat();
     const screenWidth = fmt.fmt.pix.width + 40;
     const screenHeight = fmt.fmt.pix.height + 40 + 50;
@@ -40,17 +41,23 @@ pub fn main() !void {
         ray.BeginDrawing();
         defer ray.EndDrawing();
 
-        ray.ClearBackground(ray.WHITE);
+        ray.ClearBackground(ray.GRAY);
         ray.DrawText(&caps.card, 20, 25, 30, ray.DARKBLUE);
 
         const frame = try stream.read();
         print("Frame #{}\n", .{frame.frameNb()});
-        const img = ray.LoadImageFromMemory(".jpg", frame.data.ptr, @intCast((frame.data.len)));
-        defer ray.UnloadImage(img);
+
         if (frameNb == 0) {
+            const img: ray.Image = .{
+                .width = @intCast(frame.width()),
+                .height = @intCast(frame.height()),
+                .data = @ptrCast(frame.data.ptr),
+                .format = ray.PIXELFORMAT_UNCOMPRESSED_GRAYSCALE,
+                .mipmaps = 1,
+            };
             texture = ray.LoadTextureFromImage(img);
         } else {
-            ray.UpdateTexture(texture, img.data);
+            ray.UpdateTexture(texture, @ptrCast(frame.data.ptr));
         }
         ray.DrawTexture(texture, 20, 20 + 50, ray.WHITE);
         frameNb += 1;

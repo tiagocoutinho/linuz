@@ -3,7 +3,7 @@ const v4l2 = @import("./root.zig");
 
 const Device = v4l2.Device;
 const BufType = v4l2.BufType;
-const PixFormat = v4l2.PixFormat;
+const PixelFmt = v4l2.PixelFmt;
 const Format = v4l2.Format;
 const Memory = v4l2.Memory;
 const Stream = v4l2.Stream;
@@ -27,16 +27,20 @@ pub fn getFormat(self: VideoCapture) !Format {
     return self.device.getFormat(video_capture);
 }
 
-pub fn setFormat(self: VideoCapture, width: u32, height: u32, pixel_format: PixFormat) !Format {
+pub fn setFormat(self: VideoCapture, width: u32, height: u32, pixel_format: PixelFmt) !Format {
     return self.device.setFormat(video_capture, width, height, pixel_format);
+}
+
+pub fn getTimePerFame(self: VideoCapture) !v4l2.Fract {
+    return self.device.getTimePerFame(video_capture);
 }
 
 pub fn getFPS(self: VideoCapture) !f64 {
     return self.device.getFPS(video_capture);
 }
 
-pub fn setFPS(self: VideoCapture, fps: f64) !void {
-    return self.device.setFPS(video_capture, fps);
+pub fn setTimePerFrame(self: VideoCapture, fraction: v4l2.Fract) !void {
+    return self.device.setTimePerFrame(video_capture, fraction);
 }
 
 pub fn getFormats(self: VideoCapture, results: *std.ArrayList(v4l2.Fmtdesc)) !void {

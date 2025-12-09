@@ -99,33 +99,34 @@ pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pix
     fmt.fmt.pix.bytesperline = 0;
     fmt.fmt.pix.sizeimage = 0;
     try ioctl(fd, IOC.s_fmt, &fmt);
+    return fmt;
 }
 
-pub fn getFPS(fd: Fd, buffer_type: v4l2.BufType) !f64 {
+pub fn getTimePerFame(fd: Fd, buffer_type: v4l2.BufType) !v4l2.Fract {
     var arg: v4l2.Streamparm = undefined;
     arg.type = buffer_type;
     try ioctl(fd, IOC.g_parm, &arg);
-    var numerator = arg.parm.capture.timeperframe.numerator;
-    var denominator = arg.parm.capture.timeperframe.denominator;
     if (buffer_type == v4l2.BufType.video_output) {
-        numerator = arg.parm.output.timeperframe.numerator;
-        denominator = arg.parm.output.timeperframe.denominator;
+        return arg.parm.output.timeperframe;
     }
-    return @as(f64, @floatFromInt(denominator)) / @as(f64, @floatFromInt(numerator));
+    return arg.parm.capture.timeperframe;
 }
 
-pub fn setFPS(fd: Fd, buffer_type: v4l2.BufType, fps: 64) !void {
+pub fn getFPS(fd: Fd, buffer_type: v4l2.BufType) !f64 {
+    const tpf = try getTimePerFame(fd, buffer_type);
+    const d: f64 = @floatFromInt(tpf.denominator);
+    const n: f64 = @floatFromInt(tpf.numerator);
+    return d / n;
+}
+
+pub fn setTimePerFrame(fd: Fd, buffer_type: v4l2.BufType, fraction: v4l2.Fract) !void {
     var arg: v4l2.Streamparm = undefined;
     arg.type = buffer_type;
-    const fraction = f64ToRational(fps);
     if (buffer_type == v4l2.BufType.video_capture) {
-        arg.parm.capture.timeperframe.denominator = fraction.numerator;
-        arg.parm.capture.timeperframe.numerator = fraction.denominator;
+        arg.parm.capture.timeperframe = fraction;
     } else {
-        arg.parm.output.timeperframe.denominator = fraction.numerator;
-        arg.parm.output.timeperframe.numerator = fraction.denominator;
+        arg.parm.output.timeperframe = fraction;
     }
-
     try ioctl(fd, IOC.s_parm, &arg);
 }
 

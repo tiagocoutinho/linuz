@@ -52,16 +52,20 @@ pub fn getFormat(self: Device, buffer_type: v4l2.BufType) !v4l2.Format {
     return func.getFormat(self.fd, buffer_type);
 }
 
-pub fn setFormat(self: Device, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixFormat) !v4l2.Format {
+pub fn setFormat(self: Device, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !v4l2.Format {
     return func.setFormat(self.fd, buffer_type, width, height, pixel_format);
+}
+
+pub fn getTimePerFame(self: Device, buffer_type: v4l2.BufType) !v4l2.Fract {
+    return func.getTimePerFame(self.fd, buffer_type);
 }
 
 pub fn getFPS(self: Device, buffer_type: v4l2.BufType) !f64 {
     return func.getFPS(self.fd, buffer_type);
 }
 
-pub fn setFPS(self: Device, buffer_type: v4l2.BufType, fps: f64) !void {
-    return func.setFPS(self.fd, buffer_type, fps);
+pub fn setTimePerFrame(self: Device, buffer_type: v4l2.BufType, fraction: v4l2.Fract) !void {
+    return func.setTimePerFrame(self.fd, buffer_type, fraction);
 }
 
 pub fn getFormats(self: Device, buffer_type: v4l2.BufType, results: *std.ArrayList(v4l2.Fmtdesc)) !void {

@@ -1,10 +1,7 @@
 const std = @import("std");
-const v4l2 = @import("./root.zig");
-const str = @import("./str.zig");
+const v4l2 = @import("v4l2");
 
 const print = std.debug.print;
-const IOC = v4l2.IOC;
-const linux = std.os.linux;
 
 pub const std_options: std.Options = .{
     .log_level = .debug,
@@ -15,7 +12,7 @@ pub fn main() !void {
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
-    const dev = try v4l2.Device.fromId(allocator, 190);
+    const dev = try v4l2.Device.fromId(allocator, 10);
     defer dev.deinit();
     const cap = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
     const stream = try cap.stream();
