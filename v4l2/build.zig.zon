@@ -2,15 +2,11 @@
     .name = .v4l2,
     .version = "0.0.1",
     .fingerprint = 0x4ded183b290b53c6,
-    .minimum_zig_version = "0.15.1",
-    .dependencies = .{
-    },
+    .minimum_zig_version = "0.14.1",
+    .dependencies = .{},
     .paths = .{
         "build.zig",
         "build.zig.zon",
         "src",
-        // For example...
-        //"LICENSE",
-        //"README.md",
     },
 }
