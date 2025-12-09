@@ -10,6 +10,11 @@ pub fn build(b: *std.Build) void {
     });
     const v4l2 = v4l2_dep.module("v4l2");
 
+    const raylib_dep = b.dependency("raylib", .{
+        .target = target,
+        .optimize = optimize,
+    });
+
     const exe_mod = b.createModule(.{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
@@ -21,9 +26,8 @@ pub fn build(b: *std.Build) void {
     const exe = b.addExecutable(.{
         .name = "v4l2_raylib",
         .root_module = exe_mod,
-
     });
-    exe.linkSystemLibrary("raylib");
+    exe.linkLibrary(raylib_dep.artifact("raylib"));
     b.installArtifact(exe);
 
     const run_cmd = b.addRunArtifact(exe);
