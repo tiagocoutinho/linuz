@@ -1,6 +1,8 @@
 const std = @import("std");
 const v4l2 = @import("./root.zig");
 
+const Allocator = std.mem.Allocator;
+
 const VideoCapture = v4l2.VideoCapture;
 const BufferManager = v4l2.BufferManager;
 const Buffer = v4l2.Buffer;
@@ -14,8 +16,8 @@ capture: VideoCapture,
 buffer: BufferManager,
 format: Format,
 
-pub fn init(capture: VideoCapture) !Stream {
-    const buffer = try capture.buffer();
+pub fn init(allocator: Allocator, capture: VideoCapture) !Stream {
+    const buffer = try capture.buffer(allocator);
     errdefer buffer.deinit();
     const format = try capture.getFormat();
     try capture.streamOn();

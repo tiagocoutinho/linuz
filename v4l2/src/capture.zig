@@ -1,5 +1,8 @@
 const std = @import("std");
 const v4l2 = @import("./root.zig");
+const ioctllib = @import("./ioctl.zig");
+
+const Allocator = std.mem.Allocator;
 
 const Device = v4l2.Device;
 const BufType = v4l2.BufType;
@@ -9,6 +12,8 @@ const Memory = v4l2.Memory;
 const Stream = v4l2.Stream;
 const BufferManager = v4l2.BufferManager;
 const video_capture = BufType.video_capture;
+const Iterator = ioctllib.Iterator;
+
 const VideoCapture = @This();
 
 device: Device,
@@ -43,16 +48,28 @@ pub fn setTimePerFrame(self: VideoCapture, fraction: v4l2.Fract) !void {
     return self.device.setTimePerFrame(video_capture, fraction);
 }
 
-pub fn getFormats(self: VideoCapture, results: *std.ArrayList(v4l2.Fmtdesc)) !void {
-    return self.device.getFormats(video_capture, results);
+pub fn iterFormats(self: VideoCapture) Iterator(v4l2.Fmtdesc) {
+    return self.device.iterFormats(video_capture);
 }
 
-pub fn getFrameSizes(self: VideoCapture, pixel_format: v4l2.PixelFmt, results: *std.ArrayList(v4l2.Frmsizeenum)) !void {
-    return self.device.getFrameSizes(pixel_format, results);
+pub fn getFormats(self: VideoCapture, allocator: Allocator) !std.ArrayList(v4l2.Fmtdesc) {
+    return self.device.getFormats(allocator, video_capture);
 }
 
-pub fn getFrameIntervals(self: VideoCapture, pixel_format: v4l2.PixelFmt, width: u32, height: u32, results: *std.ArrayList(v4l2.Frmivalenum)) !void {
-    return self.device.getFrameIntervals(pixel_format, width, height, results);
+pub fn iterFrameSizes(self: VideoCapture, pixel_format: v4l2.PixelFmt) Iterator(v4l2.Frmsizeenum) {
+    return self.device.iterFrameSizes(pixel_format);
+}
+
+pub fn getFrameSizes(self: VideoCapture, allocator: Allocator, pixel_format: v4l2.PixelFmt) !std.ArrayList(v4l2.Frmsizeenum) {
+    return self.device.getFrameSizes(allocator, pixel_format);
+}
+
+pub fn iterFrameIntervals(self: VideoCapture, pixel_format: v4l2.PixelFmt, width: u32, height: u32) Iterator(v4l2.Frmivalenum) {
+    return self.device.iterFrameIntervals(pixel_format, width, height);
+}
+
+pub fn getFrameIntervals(self: VideoCapture, allocator: Allocator, pixel_format: v4l2.PixelFmt, width: u32, height: u32) !std.ArrayList(v4l2.Frmivalenum) {
+    return self.device.getFrameIntervals(allocator, pixel_format, width, height);
 }
 
 pub fn streamOn(self: VideoCapture) !void {
@@ -63,10 +80,10 @@ pub fn streamOff(self: VideoCapture) !void {
     try self.device.streamOff(BufType.video_capture);
 }
 
-pub fn stream(self: VideoCapture) !Stream {
-    return Stream.init(self);
+pub fn stream(self: VideoCapture, allocator: Allocator) !Stream {
+    return Stream.init(allocator, self);
 }
 
-pub fn buffer(self: VideoCapture) !BufferManager {
-    return BufferManager.init(self.device, BufType.video_capture, self.memory, self.nb_buffers);
+pub fn buffer(self: VideoCapture, allocator: Allocator) !BufferManager {
+    return BufferManager.init(allocator, self.device, BufType.video_capture, self.memory, self.nb_buffers);
 }

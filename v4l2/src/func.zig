@@ -2,11 +2,13 @@ const std = @import("std");
 const v4l2 = @import("./root.zig");
 const ioctllib = @import("./ioctl.zig");
 
+const Allocator = std.mem.Allocator;
 const Fd = std.posix.fd_t;
 const linux = std.os.linux;
 const PREFIX = "/dev/video";
 const IOC = v4l2.IOC;
 const ioctl = ioctllib.ioctl;
+const Iterator = ioctllib.Iterator;
 
 pub fn f64ToRational(x: f64) struct { numerator: u32, denominator: u32 } {
     const maxU32 = std.math.maxInt(u32);
@@ -60,33 +62,52 @@ pub fn getFormat(fd: Fd, buffer_type: v4l2.BufType) !v4l2.Format {
     return fmt;
 }
 
-pub fn getFormats(fd: Fd, buffer_type: v4l2.BufType, results: *std.ArrayList(v4l2.Fmtdesc)) !void {
+pub fn iterFormats(fd: Fd, buffer_type: v4l2.BufType) Iterator(v4l2.Fmtdesc) {
     var fmt: v4l2.Fmtdesc = undefined;
     fmt.type = buffer_type;
-    var iter = ioctllib.Iterator(v4l2.Fmtdesc).init(fd, IOC.enum_fmt, fmt);
-    while (try iter.next()) |r| {
-        try results.append(r);
-    }
+    return Iterator(v4l2.Fmtdesc).init(fd, IOC.enum_fmt, fmt);
 }
 
-pub fn getFrameSizes(fd: Fd, pixel_format: v4l2.PixelFmt, results: *std.ArrayList(v4l2.Frmsizeenum)) !void {
+pub fn getFormats(allocator: Allocator, fd: Fd, buffer_type: v4l2.BufType) !std.ArrayList(v4l2.Fmtdesc) {
+    var iter = iterFormats(fd, buffer_type);
+    var result: std.ArrayList(v4l2.Fmtdesc) = .empty;
+    while (try iter.next()) |r| {
+        try result.append(allocator, r);
+    }
+    return result;
+}
+
+pub fn iterFrameSizes(fd: Fd, pixel_format: v4l2.PixelFmt) Iterator(v4l2.Frmsizeenum) {
     var fmt: v4l2.Frmsizeenum = undefined;
     fmt.pixel_format = pixel_format;
-    var iter = ioctllib.Iterator(v4l2.Frmsizeenum).init(fd, IOC.enum_framesizes, fmt);
-    while (try iter.next()) |r| {
-        try results.append(r);
-    }
+    return Iterator(v4l2.Frmsizeenum).init(fd, IOC.enum_framesizes, fmt);
 }
 
-pub fn getFrameIntervals(fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, height: u32, results: *std.ArrayList(v4l2.Frmivalenum)) !void {
+pub fn getFrameSizes(allocator: Allocator, fd: Fd, pixel_format: v4l2.PixelFmt) !std.ArrayList(v4l2.Frmsizeenum) {
+    var iter = iterFrameSizes(fd, pixel_format);
+    var result: std.ArrayList(v4l2.Frmsizeenum) = .empty;
+    while (try iter.next()) |r| {
+        try result.append(allocator, r);
+    }
+    return result;
+}
+
+pub fn iterFrameIntervals(fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, height: u32) Iterator(v4l2.Frmivalenum) {
     var fmt: v4l2.Frmivalenum = undefined;
     fmt.pixel_format = pixel_format;
     fmt.width = width;
     fmt.height = height;
-    var iter = ioctllib.Iterator(v4l2.Frmivalenum).init(fd, IOC.enum_frameintervals, fmt);
+    return Iterator(v4l2.Frmivalenum).init(fd, IOC.enum_frameintervals, fmt);
+
+}
+
+pub fn getFrameIntervals(allocator: Allocator, fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, height: u32) !std.ArrayList(v4l2.Frmivalenum) {
+    var iter = iterFrameIntervals(fd, pixel_format, width, height);
+    var result: std.ArrayList(v4l2.Frmivalenum) = .empty;
     while (try iter.next()) |r| {
-        try results.append(r);
+        try result.append(allocator, r);
     }
+    return result;
 }
 
 pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !v4l2.Format {

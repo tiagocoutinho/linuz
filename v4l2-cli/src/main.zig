@@ -1,4 +1,6 @@
 const std = @import("std");
+const builtin = @import("builtin");
+
 const v4l2 = @import("v4l2");
 
 const print = std.debug.print;
@@ -8,36 +10,24 @@ pub const std_options: std.Options = .{
 };
 
 pub fn main() !void {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-    defer _ = gpa.deinit();
-    const allocator = gpa.allocator();
-
-    const dev = try v4l2.Device.fromId(allocator, 10);
+    const dev = try v4l2.Device.fromId(10);
     defer dev.deinit();
-    const cap = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
-    const stream = try cap.stream();
-    defer stream.deinit();
+    const capture = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
 
-    var formats = std.ArrayList(v4l2.Fmtdesc).init(allocator);
-    defer formats.deinit();
-    try cap.getFormats(&formats);
+    var formats = capture.iterFormats();
     print("Formats:\n", .{});
-    for (formats.items) |format| {
+    while (try formats.next()) |format| {
         print("  [{}] {s} {s}\n", .{ format.index, @tagName(format.pixelformat), format.description });
 
-        var sizes = std.ArrayList(v4l2.Frmsizeenum).init(allocator);
-        defer sizes.deinit();
-        try cap.getFrameSizes(format.pixelformat, &sizes);
-        for (sizes.items) |size| {
+        var sizes = capture.iterFrameSizes(format.pixelformat);
+        while (try sizes.next()) |size| {
             if (size.type == v4l2.Frmsizetypes.discrete) {
                 const width = size.m.discrete.width;
                 const height = size.m.discrete.height;
                 print("    {}x{} - FPS: ", .{ width, height });
 
-                var intervals = std.ArrayList(v4l2.Frmivalenum).init(allocator);
-                defer intervals.deinit();
-                try cap.getFrameIntervals(size.pixel_format, width, height, &intervals);
-                for (intervals.items) |interval| {
+                var intervals = capture.iterFrameIntervals(size.pixel_format, width, height);
+                while (try intervals.next()) |interval| {
                     const fps = interval.m.discrete.denominator / interval.m.discrete.numerator;
                     print("{}, ", .{fps});
                 }
@@ -49,12 +39,20 @@ pub fn main() !void {
         }
     }
 
-    const fmt = try cap.getFormat();
-    const fps = try cap.getFPS();
+    const fmt = try capture.getFormat();
+    const fps = try capture.getFPS();
     print("Current format: {}x{} at {d} FPS\n", .{ fmt.fmt.pix.width, fmt.fmt.pix.height, fps });
 
+    //var gpa = switch (builtin.mode) {
+    //    .Debug => std.heap.DebugAllocator(.{}){},
+    //    else => std.heap.GeneralPurposeAllocator(.{}){},
+    //};
+    //defer _ = gpa.deinit();
+    //const allocator = gpa.allocator();
+    //const stream = try capture.stream(allocator);
+    //defer stream.deinit();
     //while (true) {
     //    const frame = try stream.read();
-    //    print("Frame {f}\n", .{frame});
+    //    print("Frame #{}\n", .{frame.frameNb()});
     //}
 }

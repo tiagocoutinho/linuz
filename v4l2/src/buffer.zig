@@ -1,19 +1,21 @@
 const std = @import("std");
 const v4l2 = @import("./root.zig");
 
+const Allocator = std.mem.Allocator;
 const Device = v4l2.Device;
 const Buffer = v4l2.Buffer;
 
 const BufferManager = @This();
 
+allocator: Allocator,
 device: Device,
-request: v4l2.Requestbuffers,
+buffer_type: v4l2.BufType,
+memory: v4l2.Memory,
 buffers: []Buffer,
 memories: [][]u8,
 
-pub fn init(device: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !BufferManager {
-    const request = try device.requestBuffers(buffer_type, memory, count);
-    const allocator = device.allocator;
+pub fn init(allocator: Allocator, device: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !BufferManager {
+    _ = try device.requestBuffers(buffer_type, memory, count);
     const buffers = try allocator.alloc(Buffer, count);
     errdefer allocator.free(buffers);
     for (0..count) |index| {
@@ -36,7 +38,9 @@ pub fn init(device: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, coun
 
     return BufferManager{
         .device = device,
-        .request = request,
+        .allocator = allocator,
+        .buffer_type = buffer_type,
+        .memory = memory,
         .buffers = buffers,
         .memories = memories,
     };
@@ -46,9 +50,9 @@ pub fn deinit(self: BufferManager) void {
     for (self.memories) |memory| {
         std.posix.munmap(@alignCast(memory));
     }
-    _ = self.device.requestBuffers(self.request.type, self.request.memory, 0) catch {};
-    self.device.allocator.free(self.buffers);
-    self.device.allocator.free(self.memories);
+    _ = self.device.requestBuffers(self.buffer_type, self.memory, 0) catch {};
+    self.allocator.free(self.buffers);
+    self.allocator.free(self.memories);
 }
 
 pub fn enqueue(self: BufferManager, buffer: *Buffer) !void {
@@ -56,7 +60,7 @@ pub fn enqueue(self: BufferManager, buffer: *Buffer) !void {
 }
 
 pub fn dequeue(self: BufferManager) !Buffer {
-    return try self.device.dequeueBuffer(self.request.type, self.request.memory);
+    return try self.device.dequeueBuffer(self.buffer_type, self.memory);
 }
 
 pub fn read(self: BufferManager) !struct { []u8, Buffer } {

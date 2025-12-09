@@ -18,22 +18,28 @@ pub fn main() !void {
     const allocator = gpa.allocator();
     ray.SetTraceLogLevel(ray.LOG_WARNING);
 
-    const dev = try v4l2.Device.fromId(allocator, 10);
+    const dev = try v4l2.Device.fromId(10);
     defer dev.deinit();
     const caps = try dev.queryCapability();
     const video_capture = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
-    _ = try video_capture.setFormat(1920, 1080, v4l2.PixelFmt.grey);
+    _ = try video_capture.setFormat(640, 480, v4l2.PixelFmt.grey);
     try video_capture.setTimePerFrame(.{ .numerator = 1, .denominator = 120 });
     const fmt = try video_capture.getFormat();
-    const screenWidth = fmt.fmt.pix.width + 40;
-    const screenHeight = fmt.fmt.pix.height + 40 + 50;
+
+    const c_frame_width: c_int = @intCast(fmt.fmt.pix.width);
+    const c_frame_height: c_int = @intCast(fmt.fmt.pix.height);
+
+    const screenWidth = c_frame_width + 40;
+    const screenHeight = c_frame_height + 40 + 50;
+
 
     ray.InitWindow(@intCast(screenWidth), @intCast(screenHeight), "V4L2");
     defer ray.CloseWindow();
     var texture: ray.Texture2D = undefined;
-    ray.SetTargetFPS(20);
+    ray.SetTargetFPS(120);
 
-    const stream = try video_capture.stream();
+
+    const stream = try video_capture.stream(allocator);
     defer stream.deinit();
 
     var frameNb: u64 = 0;
@@ -49,8 +55,8 @@ pub fn main() !void {
 
         if (frameNb == 0) {
             const img: ray.Image = .{
-                .width = @intCast(frame.width()),
-                .height = @intCast(frame.height()),
+                .width = c_frame_width,
+                .height = c_frame_height,
                 .data = @ptrCast(frame.data.ptr),
                 .format = ray.PIXELFORMAT_UNCOMPRESSED_GRAYSCALE,
                 .mipmaps = 1,
