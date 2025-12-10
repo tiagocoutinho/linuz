@@ -1,21 +1,36 @@
 const std = @import("std");
 
-pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
+const Module = std.Build.Module;
+const Import = Module.Import;
+const Target = std.Build.ResolvedTarget;
+const OptimizeMode = std.builtin.OptimizeMode;
 
-    const v4l2_dep = b.dependency("v4l2", .{
+fn get(b: *std.Build, name: []const u8, target: Target, optimize: OptimizeMode) *Module {
+    const dep = b.dependency(name, .{
         .target = target,
         .optimize = optimize,
     });
-    const v4l2 = v4l2_dep.module("v4l2");
+    return dep.module(name);
+}
+
+fn lib(b: *std.Build, name: []const u8, target: Target, optimize: OptimizeMode) Module.Import {
+    return .{
+        .name = name,
+        .module = get(b, name, target, optimize),
+    };
+}
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
 
     const exe_mod = b.createModule(.{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            .{ .name = "v4l2", .module = v4l2 },
+            lib(b, "v4l2", target, optimize),
+            lib(b, "clap", target, optimize),
         },
     });
     const exe = b.addExecutable(.{
