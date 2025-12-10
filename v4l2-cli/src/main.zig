@@ -18,7 +18,7 @@ pub fn run(n: u8) !void {
     print("Bus: {s}\n", .{caps.bus_info});
     print("Capabilities: {f}\n", .{caps.capabilities});
 
-    const capture = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
+    const capture = v4l2.VideoCapture.init(dev);
 
     const curr_fmt = (try capture.getFormat()).fmt.pix;
     const curr_fps = try capture.getFPS();
@@ -48,20 +48,6 @@ pub fn run(n: u8) !void {
     }
 
     print("Current format: {}x{} {f} at {d} FPS\n", .{ curr_fmt.width, curr_fmt.height, curr_fmt.pixelformat, curr_fps });
-
-    //var gpa = switch (std.builtin.mode) {
-    //    .Debug => std.heap.DebugAllocator(.{}){},
-    //    else => std.heap.GeneralPurposeAllocator(.{}){},
-    //};
-    //defer _ = gpa.deinit();
-    //const allocator = gpa.allocator();
-    //const stream = try capture.stream(allocator);
-    //defer stream.deinit();
-    //while (true) {
-    //    const frame = try stream.read();
-    //    print("Frame #{}\n", .{frame.frameNb()});
-    //}
-
 }
 
 pub fn main() !void {
@@ -71,12 +57,15 @@ pub fn main() !void {
 
     const params = comptime clap.parseParamsComptime(
         \\-h, --help             Display this help and exit.
-        \\-n, --number <u8>      Device number
-        \\
+        \\-d, --device <u8>      Device number
+        \\--log-level <level>    Log level
     );
 
-    //var diag = clap.Diagnostic{};
-    var res = try clap.parse(clap.Help, &params, clap.parsers.default, .{
+    const parsers = .{
+        .u8 = clap.parsers.int(u8, 0),
+        .level = clap.parsers.enumeration(std.log.Level),
+    };
+    var res = try clap.parse(clap.Help, &params, parsers, .{
         .allocator = allocator,
     });
     defer res.deinit();
@@ -85,6 +74,6 @@ pub fn main() !void {
         return clap.helpToFile(.stderr(), clap.Help, &params, .{});
     }
 
-    const n = res.args.number orelse 0;
+    const n = res.args.device orelse 0;
     try run(n);
 }

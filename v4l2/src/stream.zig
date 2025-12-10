@@ -16,16 +16,16 @@ capture: VideoCapture,
 buffer: BufferManager,
 format: Format,
 
-pub fn init(allocator: Allocator, capture: VideoCapture) !Stream {
-    const buffer = try capture.buffer(allocator);
-    errdefer buffer.deinit();
-    const format = try capture.getFormat();
-    try capture.streamOn();
+pub fn init(capture: VideoCapture, buffer: BufferManager) !Stream {
     return Stream{
         .capture = capture,
         .buffer = buffer,
-        .format = format,
+        .format = try capture.getFormat(),
     };
+}
+
+pub fn start(self: Stream) !void {
+    try self.capture.streamOn();
 }
 
 pub fn deinit(self: Stream) void {

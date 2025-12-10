@@ -70,28 +70,13 @@ pub fn iterFormats(self: Device, buffer_type: v4l2.BufType) Iterator(v4l2.Fmtdes
     return func.iterFormats(self.fd, buffer_type);
 }
 
-pub fn getFormats(self: Device, allocator: Allocator, buffer_type: v4l2.BufType) !std.ArrayList(v4l2.Fmtdesc) {
-    return func.getFormats(allocator, self.fd, buffer_type);
-}
-
 pub fn iterFrameSizes(self: Device, pixel_format: v4l2.PixelFmt) Iterator(v4l2.Frmsizeenum) {
     return func.iterFrameSizes(self.fd, pixel_format);
-}
-
-pub fn getFrameSizes(self: Device, allocator: Allocator, pixel_format: v4l2.PixelFmt) !std.ArrayList(v4l2.Frmsizeenum) {
-    return func.getFrameSizes(allocator, self.fd, pixel_format);
 }
 
 pub fn iterFrameIntervals(self: Device, pixel_format: v4l2.PixelFmt, width: u32, height: u32) Iterator(v4l2.Frmivalenum) {
     return func.iterFrameIntervals(self.fd, pixel_format, width, height);
 }
-
-pub fn getFrameIntervals(self: Device, allocator: Allocator, pixel_format: v4l2.PixelFmt, width: u32, height: u32) !std.ArrayList(v4l2.Frmivalenum) {
-    return func.getFrameIntervals(allocator, self.fd, pixel_format, width, height);
-}
-//pub fn queryFormats(self: Device, buffer_type: v4l2.BufType) {
-//    const iter = ioctl
-//}
 
 pub fn requestBuffers(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
     return func.requestBuffers(self.fd, buffer_type, memory, count);

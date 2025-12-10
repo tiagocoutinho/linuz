@@ -68,28 +68,10 @@ pub fn iterFormats(fd: Fd, buffer_type: v4l2.BufType) Iterator(v4l2.Fmtdesc) {
     return Iterator(v4l2.Fmtdesc).init(fd, IOC.enum_fmt, fmt);
 }
 
-pub fn getFormats(allocator: Allocator, fd: Fd, buffer_type: v4l2.BufType) !std.ArrayList(v4l2.Fmtdesc) {
-    var iter = iterFormats(fd, buffer_type);
-    var result: std.ArrayList(v4l2.Fmtdesc) = .empty;
-    while (try iter.next()) |r| {
-        try result.append(allocator, r);
-    }
-    return result;
-}
-
 pub fn iterFrameSizes(fd: Fd, pixel_format: v4l2.PixelFmt) Iterator(v4l2.Frmsizeenum) {
     var fmt: v4l2.Frmsizeenum = undefined;
     fmt.pixel_format = pixel_format;
     return Iterator(v4l2.Frmsizeenum).init(fd, IOC.enum_framesizes, fmt);
-}
-
-pub fn getFrameSizes(allocator: Allocator, fd: Fd, pixel_format: v4l2.PixelFmt) !std.ArrayList(v4l2.Frmsizeenum) {
-    var iter = iterFrameSizes(fd, pixel_format);
-    var result: std.ArrayList(v4l2.Frmsizeenum) = .empty;
-    while (try iter.next()) |r| {
-        try result.append(allocator, r);
-    }
-    return result;
 }
 
 pub fn iterFrameIntervals(fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, height: u32) Iterator(v4l2.Frmivalenum) {
@@ -98,15 +80,6 @@ pub fn iterFrameIntervals(fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, heigh
     fmt.width = width;
     fmt.height = height;
     return Iterator(v4l2.Frmivalenum).init(fd, IOC.enum_frameintervals, fmt);
-}
-
-pub fn getFrameIntervals(allocator: Allocator, fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, height: u32) !std.ArrayList(v4l2.Frmivalenum) {
-    var iter = iterFrameIntervals(fd, pixel_format, width, height);
-    var result: std.ArrayList(v4l2.Frmivalenum) = .empty;
-    while (try iter.next()) |r| {
-        try result.append(allocator, r);
-    }
-    return result;
 }
 
 pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !v4l2.Format {

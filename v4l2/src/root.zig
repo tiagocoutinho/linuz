@@ -1884,9 +1884,15 @@ pub const SubdevFormatWhence = enum(u32) {
 
 fn format_bits(value: anytype, writer: anytype) !void {
     try writer.print("[", .{});
+    var first = true;
     inline for (std.meta.fields(@TypeOf(value))) |field| {
         if (@field(value, field.name)) {
-            try writer.print("{s}, ", .{field.name});
+            if (first) {
+                try writer.print("{s}", .{field.name});
+                first = false;
+            } else {
+                try writer.print(", {s}", .{field.name});
+            }
         }
     }
     try writer.print("]", .{});
