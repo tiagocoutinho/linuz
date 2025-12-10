@@ -1,12 +1,8 @@
 .{
     .name = .v4l2_raylib,
-
     .version = "0.0.0",
-
-    .fingerprint = 0x16eb4b0f1297b944, // Changing this has security and trust implications.
-
-    .minimum_zig_version = "0.15.2",
-
+    .fingerprint = 0x16eb4b0f1297b944,
+    .minimum_zig_version = "0.15.0",
     .dependencies = .{
         .v4l2 = .{
             .path = "../v4l2",
@@ -16,7 +12,6 @@
             .hash = "raylib-5.6.0-dev-whq8uIdHCQVPY7Dhpexuv6c6BzrW2sNmY2saUs-4QGpm",
         },
     },
-
     .paths = .{
         "build.zig",
         "build.zig.zon",

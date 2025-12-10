@@ -1,14 +1,25 @@
 const std = @import("std");
 
-pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
+const Build = std.Build;
+const Module = Build.Module;
+const Import = Module.Import;
+const Target = std.Build.ResolvedTarget;
+const OptimizeMode = std.builtin.OptimizeMode;
 
-    const v4l2_dep = b.dependency("v4l2", .{
+fn lib(b: *Build, name: []const u8, target: Target, optimize: OptimizeMode) Import {
+    const dep = b.dependency(name, .{
         .target = target,
         .optimize = optimize,
     });
-    const v4l2 = v4l2_dep.module("v4l2");
+    return .{
+        .name = name,
+        .module = dep.module(name),
+    };
+}
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{});
 
     const raylib_dep = b.dependency("raylib", .{
         .target = target,
@@ -20,7 +31,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            .{ .name = "v4l2", .module = v4l2 },
+            lib(b, "v4l2", target, optimize),
         },
     });
     const exe = b.addExecutable(.{

@@ -2,7 +2,7 @@
     .name = .v4l2,
     .version = "0.0.1",
     .fingerprint = 0x4ded183b290b53c6,
-    .minimum_zig_version = "0.14.1",
+    .minimum_zig_version = "0.15.0",
     .dependencies = .{},
     .paths = .{
         "build.zig",

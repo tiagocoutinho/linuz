@@ -1,26 +1,23 @@
 const std = @import("std");
 
-const Module = std.Build.Module;
+const Build = std.Build;
+const Module = Build.Module;
 const Import = Module.Import;
 const Target = std.Build.ResolvedTarget;
 const OptimizeMode = std.builtin.OptimizeMode;
 
-fn get(b: *std.Build, name: []const u8, target: Target, optimize: OptimizeMode) *Module {
+fn lib(b: *Build, name: []const u8, target: Target, optimize: OptimizeMode) Import {
     const dep = b.dependency(name, .{
         .target = target,
         .optimize = optimize,
     });
-    return dep.module(name);
-}
-
-fn lib(b: *std.Build, name: []const u8, target: Target, optimize: OptimizeMode) Module.Import {
     return .{
         .name = name,
-        .module = get(b, name, target, optimize),
+        .module = dep.module(name),
     };
 }
 
-pub fn build(b: *std.Build) void {
+pub fn build(b: *Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
