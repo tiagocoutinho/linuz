@@ -32,12 +32,10 @@ pub fn main() !void {
     const screenWidth = c_frame_width + 40;
     const screenHeight = c_frame_height + 40 + 50;
 
-
     ray.InitWindow(@intCast(screenWidth), @intCast(screenHeight), "V4L2");
     defer ray.CloseWindow();
     var texture: ray.Texture2D = undefined;
     ray.SetTargetFPS(120);
-
 
     const stream = try video_capture.stream(allocator);
     defer stream.deinit();

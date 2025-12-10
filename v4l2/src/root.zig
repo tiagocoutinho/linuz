@@ -1922,7 +1922,7 @@ pub const Capabilities = packed struct(u32) {
     _RESERVED3: bool,
     DEVICE_CAPS: bool, // sets device capabilities field
 
-    pub fn format(self: Capabilities, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+    pub fn format(self: Capabilities, writer: anytype) !void {
         try format_bits(self, writer);
     }
 
@@ -1965,7 +1965,7 @@ pub const BufferCapabilities = packed struct(u32) {
     _reserved22: bool,
     _reserved23: bool,
 
-    pub fn format(self: BufferCapabilities, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+    pub fn format(self: BufferCapabilities, writer: anytype) !void {
         try format_bits(self, writer);
     }
 };
@@ -2004,7 +2004,7 @@ pub const BufferFlags = packed struct(u32) {
     _reserved15: bool,
     request_fd: bool,
 
-    pub fn format(self: BufferFlags, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+    pub fn format(self: BufferFlags, writer: anytype) !void {
         try format_bits(self, writer);
     }
 };
@@ -2043,7 +2043,7 @@ pub const FmtFlags = packed struct(u32) {
     _reserved30: bool,
     _reserved31: bool,
 
-    pub fn format(self: FmtFlags, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+    pub fn format(self: FmtFlags, writer: anytype) !void {
         try format_bits(self, writer);
     }
 };
@@ -2723,7 +2723,7 @@ pub const Fmtdesc = extern struct {
     mbus_code: u32,
     reserved: [3]u32,
 
-    pub fn format(self: Fmtdesc, comptime _: []const u8, _: std.fmt.FormatOptions, writer: anytype) !void {
+    pub fn format(self: Fmtdesc, writer: anytype) !void {
         try writer.writeAll(".{ ");
         try writer.print(".index = {}, .type = {s}, .flags = {}, .description = {s}, .pixelformat = {s}, .mbus_code = {}", .{
             self.index,

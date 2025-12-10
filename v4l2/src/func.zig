@@ -98,7 +98,6 @@ pub fn iterFrameIntervals(fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, heigh
     fmt.width = width;
     fmt.height = height;
     return Iterator(v4l2.Frmivalenum).init(fd, IOC.enum_frameintervals, fmt);
-
 }
 
 pub fn getFrameIntervals(allocator: Allocator, fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, height: u32) !std.ArrayList(v4l2.Frmivalenum) {
