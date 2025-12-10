@@ -19,6 +19,9 @@ pub fn run(n: u8) !void {
     print("Capabilities: {f}\n", .{caps.capabilities});
 
     const capture = v4l2.VideoCapture.init(dev, v4l2.Memory.mmap, 2);
+
+    const curr_fmt = (try capture.getFormat()).fmt.pix;
+    const curr_fps = try capture.getFPS();
     var formats = capture.iterFormats();
     print("Formats:\n", .{});
     while (try formats.next()) |format| {
@@ -44,9 +47,7 @@ pub fn run(n: u8) !void {
         }
     }
 
-    const fmt = try capture.getFormat();
-    const fps = try capture.getFPS();
-    print("Current format: {}x{} at {d} FPS\n", .{ fmt.fmt.pix.width, fmt.fmt.pix.height, fps });
+    print("Current format: {}x{} {f} at {d} FPS\n", .{ curr_fmt.width, curr_fmt.height, curr_fmt.pixelformat, curr_fps });
 
     //var gpa = switch (std.builtin.mode) {
     //    .Debug => std.heap.DebugAllocator(.{}){},
@@ -74,15 +75,10 @@ pub fn main() !void {
         \\
     );
 
-    var diag = clap.Diagnostic{};
-    var res = clap.parse(clap.Help, &params, clap.parsers.default, .{
-        .diagnostic = &diag,
+    //var diag = clap.Diagnostic{};
+    var res = try clap.parse(clap.Help, &params, clap.parsers.default, .{
         .allocator = allocator,
-    }) catch |err| {
-        // Report useful error and exit.
-        try diag.reportToFile(.stderr(), err);
-        return err;
-    };
+    });
     defer res.deinit();
 
     if (res.args.help != 0) {

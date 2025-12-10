@@ -747,6 +747,10 @@ pub const PixelFmt = enum(u32) {
     priv_magic = cv4l2.V4L2_PIX_FMT_PRIV_MAGIC,
     flag_premul_alpha = cv4l2.V4L2_PIX_FMT_FLAG_PREMUL_ALPHA,
     flag_set_csc = cv4l2.V4L2_PIX_FMT_FLAG_SET_CSC,
+
+    pub fn format(self: PixelFmt, writer: anytype) !void {
+        try writer.writeAll(@tagName(self));
+    }
 };
 
 pub const SDRFmt = enum(u32) {
