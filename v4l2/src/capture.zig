@@ -44,6 +44,10 @@ pub fn setTimePerFrame(self: VideoCapture, fraction: v4l2.Fract) !void {
     return self.device.setTimePerFrame(video_capture, fraction);
 }
 
+pub fn setFPS(self: VideoCapture, fps: u32) !void {
+    return self.device.setFPS(video_capture, fps);
+}
+
 pub fn iterFormats(self: VideoCapture) Iterator(v4l2.Fmtdesc) {
     return self.device.iterFormats(video_capture);
 }

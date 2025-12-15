@@ -2,8 +2,8 @@ const std = @import("std");
 const v4l2 = @import("./root.zig");
 const ioctllib = @import("./ioctl.zig");
 
-const Allocator = std.mem.Allocator;
 const Fd = std.posix.fd_t;
+const Dir = std.fs.Dir;
 const linux = std.os.linux;
 const PREFIX = "/dev/video";
 const IOC = v4l2.IOC;
@@ -82,6 +82,11 @@ pub fn iterFrameIntervals(fd: Fd, pixel_format: v4l2.PixelFmt, width: u32, heigh
     return Iterator(v4l2.Frmivalenum).init(fd, IOC.enum_frameintervals, fmt);
 }
 
+pub fn iterInputs(fd: Fd) Iterator(v4l2.Input) {
+    const inp: v4l2.Input = undefined;
+    return Iterator(v4l2.Input).init(fd, IOC.enuminput, inp);
+}
+
 pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !v4l2.Format {
     var fmt: v4l2.Format = undefined;
     fmt.type = buffer_type;
@@ -121,6 +126,11 @@ pub fn setTimePerFrame(fd: Fd, buffer_type: v4l2.BufType, fraction: v4l2.Fract) 
         arg.parm.output.timeperframe = fraction;
     }
     try ioctl(fd, IOC.s_parm, &arg);
+}
+
+pub fn setFPS(fd: Fd, buffer_type: v4l2.BufType, fps: u32) !void {
+    const tpf = v4l2.Fract{ .numerator = 1, .denominator = fps };
+    try setTimePerFrame(fd, buffer_type, tpf);
 }
 
 pub fn requestBuffers(fd: Fd, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
@@ -186,16 +196,42 @@ pub fn streamOff(fd: Fd, buffer_type: v4l2.BufType) !void {
     try ioctl(fd, IOC.streamoff, @constCast(&buffer_type));
 }
 
+pub fn getInput(fd: Fd) !u32 {
+    var index: u32 = undefined;
+    try ioctl(fd, IOC.g_input, &index);
+    return index;
+}
+
+pub fn setInput(fd: Fd, index: u32) !void {
+    try ioctl(fd, IOC.s_input, @constCast(&index));
+}
+
 pub const PathIterator = struct {
-    dir: std.fs.Dir,
-    iterator: std.fs.Dir.Iterator,
+    dir: Dir,
+    iterator: Dir.Iterator,
 
     pub fn init() !PathIterator {
-        const dir = try std.fs.openDirAbsolute("/dev", .{ .iterate = true });
+        var dir = try std.fs.openDirAbsolute("/dev", .{ .iterate = true, .access_sub_paths = true });
         return PathIterator{
             .dir = dir,
             .iterator = dir.iterate(),
         };
+    }
+
+    fn is_video(entry: Dir.Entry) bool {
+        // Check for entries starting with "video" followed by digits
+        if (entry.kind != .character_device) {
+            return false;
+        }
+        if (!std.mem.startsWith(u8, entry.name, "video")) {
+            return false;
+        }
+        for (entry.name["video".len..]) |c| {
+            if (!std.ascii.isDigit(c)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     pub fn deinit(self: *PathIterator) void {
@@ -204,19 +240,27 @@ pub const PathIterator = struct {
 
     /// Returns the next V4L2 device path or null if no more devices are found.
     /// The caller is responsible for freeing the returned path.
-    pub fn next(self: *PathIterator, allocator: std.mem.Allocator) !?[]u8 {
+    pub fn next_entry(self: *PathIterator) !?Dir.Entry {
         while (try self.iterator.next()) |entry| {
-            // Check for entries starting with "video" followed by digits
-            if (!std.mem.startsWith(u8, entry.name, "video")) {
-                continue;
+            if (is_video(entry)) {
+                return entry;
             }
-            for (entry.name["video".len..]) |c| {
-                if (!std.ascii.isDigit(c)) {
-                    continue;
-                }
-            }
-            return try std.fs.path.join(allocator, &[_][]const u8{ "/dev", entry.name });
         }
         return null;
+    }
+
+    pub fn next_name(self: *PathIterator) !?[]const u8 {
+        const entry = try self.next_entry() orelse return null;
+        return entry.name;
+    }
+
+    pub fn next(self: *PathIterator, out_buffer: []u8) !?[]u8 {
+        const name = try self.next_name() orelse return null;
+        return try self.dir.realpath(name, out_buffer);
+    }
+
+    pub fn next_index(self: *PathIterator) !?u8 {
+        const name = try self.next_name() orelse return null;
+        return try std.fmt.parseUnsigned(u8, name["video".len..], 10);
     }
 };

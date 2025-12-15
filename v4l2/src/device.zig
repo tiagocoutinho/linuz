@@ -66,6 +66,10 @@ pub fn setTimePerFrame(self: Device, buffer_type: v4l2.BufType, fraction: v4l2.F
     return func.setTimePerFrame(self.fd, buffer_type, fraction);
 }
 
+pub fn setFPS(self: Device, buffer_type: v4l2.BufType, fps: u32) !void {
+    return func.setFPS(self.fd, buffer_type, fps);
+}
+
 pub fn iterFormats(self: Device, buffer_type: v4l2.BufType) Iterator(v4l2.Fmtdesc) {
     return func.iterFormats(self.fd, buffer_type);
 }
@@ -108,4 +112,16 @@ pub fn streamOn(self: Device, buffer_type: v4l2.BufType) !void {
 
 pub fn streamOff(self: Device, buffer_type: v4l2.BufType) !void {
     try func.streamOff(self.fd, buffer_type);
+}
+
+pub fn getInput(self: Device) !u32 {
+    return func.getInput(self.fd);
+}
+
+pub fn setInput(self: Device, index: u32) !void {
+    return func.setInput(self.fd, index);
+}
+
+pub fn iterInputs(self: Device) Iterator(v4l2.Input) {
+    return func.iterInputs(self.fd);
 }

@@ -1,6 +1,7 @@
 const std = @import("std");
 
 const Build = std.Build;
+const Compile = Build.Step.Compile;
 const Module = Build.Module;
 const Import = Module.Import;
 const Target = std.Build.ResolvedTarget;
@@ -15,6 +16,18 @@ fn lib(b: *Build, name: []const u8, target: Target, optimize: OptimizeMode) Impo
         .name = name,
         .module = dep.module(name),
     };
+}
+
+fn run(b: *Build, exe: *Compile) void {
+    const run_cmd = b.addRunArtifact(exe);
+    run_cmd.step.dependOn(b.getInstallStep());
+
+    if (b.args) |args| {
+        run_cmd.addArgs(args);
+    }
+
+    const run_step = b.step("run", "Run the app");
+    run_step.dependOn(&run_cmd.step);
 }
 
 pub fn build(b: *std.Build) void {
@@ -41,14 +54,5 @@ pub fn build(b: *std.Build) void {
     exe.linkLibrary(raylib_dep.artifact("raylib"));
     b.installArtifact(exe);
 
-    const run_cmd = b.addRunArtifact(exe);
-
-    run_cmd.step.dependOn(b.getInstallStep());
-
-    if (b.args) |args| {
-        run_cmd.addArgs(args);
-    }
-
-    const run_step = b.step("run", "Run the app");
-    run_step.dependOn(&run_cmd.step);
+    run(b, exe);
 }

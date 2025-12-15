@@ -8,16 +8,7 @@ pub const std_options: std.Options = .{
     .log_level = .debug,
 };
 
-pub fn run(n: u8) !void {
-    const dev = try v4l2.Device.fromId(n);
-    defer dev.deinit();
-
-    const caps = try dev.queryCapability();
-    print("Driver: {s}\n", .{caps.driver});
-    print("Card: {s}\n", .{caps.card});
-    print("Bus: {s}\n", .{caps.bus_info});
-    print("Capabilities: {f}\n", .{caps.capabilities});
-
+fn list_formats(dev: v4l2.Device) !void {
     const capture = v4l2.VideoCapture.init(dev);
 
     const curr_fmt = (try capture.getFormat()).fmt.pix;
@@ -50,6 +41,47 @@ pub fn run(n: u8) !void {
     print("Current format: {}x{} {f} at {d} FPS\n", .{ curr_fmt.width, curr_fmt.height, curr_fmt.pixelformat, curr_fps });
 }
 
+fn show_info(dev: v4l2.Device, caps: v4l2.Capability) !void {
+    print("Driver: {s}\n", .{caps.driver});
+    print("Card: {s}\n", .{caps.card});
+    print("Bus: {s}\n", .{caps.bus_info});
+    print("Capabilities: {f}\n", .{caps.capabilities});
+    print("Device capabilities: {f}\n", .{caps.device_caps});
+    if (caps.device_caps.VIDEO_CAPTURE == true) {
+        print("Active input index: {}\n", .{try dev.getInput()});
+    }
+}
+
+fn list_inputs(dev: v4l2.Device) !void {
+    print("Inputs:\n", .{});
+    var inputs = dev.iterInputs();
+    while (try inputs.next()) |input| {
+        //print("  name={s}, type={f} status={f} caps={f}\n", .{input.name, input.type, input.status, input.capabilities});
+        print("  {f}\n", .{input});
+    }
+}
+
+fn list_devices() !void {
+    var paths = try v4l2.PathIterator.init();
+    defer paths.deinit();
+    while (try paths.next_index()) |path| {
+        try list_device(path);
+        print("\n", .{});
+    }
+}
+
+pub fn list_device(n: u8) !void {
+    print("Device: /dev/video{d}\n", .{n});
+    const dev = try v4l2.Device.fromId(n);
+    defer dev.deinit();
+    const caps = try dev.queryCapability();
+    try show_info(dev, caps);
+    if (caps.device_caps.VIDEO_CAPTURE == true) {
+        try list_inputs(dev);
+        //try list_formats(dev);
+    }
+}
+
 pub fn main() !void {
     var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
@@ -74,6 +106,6 @@ pub fn main() !void {
         return clap.helpToFile(.stderr(), clap.Help, &params, .{});
     }
 
-    const n = res.args.device orelse 0;
-    try run(n);
+    //const n = res.args.device orelse 0;
+    try list_devices();
 }

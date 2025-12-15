@@ -798,6 +798,10 @@ pub const InputType = enum(u32) {
     tuner = cv4l2.V4L2_INPUT_TYPE_TUNER,
     camera = cv4l2.V4L2_INPUT_TYPE_CAMERA,
     touch = cv4l2.V4L2_INPUT_TYPE_TOUCH,
+
+    pub fn format(self: InputType, writer: anytype) !void {
+        try writer.writeAll(@tagName(self));
+    }
 };
 
 pub const OutputType = enum(u32) {
@@ -1886,7 +1890,7 @@ fn format_bits(value: anytype, writer: anytype) !void {
     try writer.print("[", .{});
     var first = true;
     inline for (std.meta.fields(@TypeOf(value))) |field| {
-        if (@field(value, field.name)) {
+        if ((field.type == bool) and @field(value, field.name)) {
             if (first) {
                 try writer.print("{s}", .{field.name});
                 first = false;
@@ -1896,6 +1900,29 @@ fn format_bits(value: anytype, writer: anytype) !void {
         }
     }
     try writer.print("]", .{});
+}
+
+pub fn format_struct(struct_: anytype, writer: anytype) !void {
+    var first: bool = true;
+    inline for (std.meta.fields(@TypeOf(struct_))) |field| {
+        if (!first) {
+            try writer.writeAll(", ");
+        }
+        first = false;
+        const value = @field(struct_, field.name);
+        switch (@typeInfo(field.type)) {
+            .@"enum" => try writer.print("{s}={s}", .{ field.name, @tagName(value) }),
+            .pointer => try writer.print("{s}={s}", .{ field.name, value }),
+            .int => try writer.print("{s}={}", .{ field.name, value }),
+            .@"struct" => try writer.print("{s}={f}", .{ field.name, value }),
+            .array => |arr_info| {
+                if (arr_info.child == u8) {
+                    try writer.print("{s}=\"{s}\"", .{ field.name, value });
+                }
+            },
+            else => {},
+        }
+    }
 }
 
 pub const Capabilities = packed struct(u32) {
@@ -2029,31 +2056,65 @@ pub const FmtFlags = packed struct(u32) {
     csc_xfer_func: bool,
     csc_ycbcr_enc: bool, // == V4L2_FMT_FLAG_CSC_YCBCR_ENC == V4L2_FMT_FLAG_CSC_HSV_ENC
     csc_quantization: bool,
-    _reserved9: bool,
-    _reserved10: bool,
-    _reserved11: bool,
-    _reserved12: bool,
-    _reserved13: bool,
-    _reserved14: bool,
-    _reserved15: bool,
-    _reserved16: bool,
-    _reserved17: bool,
-    _reserved18: bool,
-    _reserved19: bool,
-    _reserved20: bool,
-    _reserved21: bool,
-    _reserved22: bool,
-    _reserved23: bool,
-    _reserved24: bool,
-    _reserved25: bool,
-    _reserved26: bool,
-    _reserved27: bool,
-    _reserved28: bool,
-    _reserved29: bool,
-    _reserved30: bool,
-    _reserved31: bool,
+    _reserved: u23,
 
     pub fn format(self: FmtFlags, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
+};
+pub const InputCapabilities = packed struct(u32) {
+    _reserved0: bool,
+    DV_TIMINGS: bool,
+    STD: bool,
+    NATIVE_SIZE: bool,
+    _reserved: u28,
+
+    pub fn format(self: InputCapabilities, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
+};
+
+pub const InputStatusFlags = packed struct(u32) {
+    no_power: bool,
+    no_signal: bool,
+    no_color: bool,
+    _reserved: u29,
+
+    pub fn format(self: InputStatusFlags, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
+};
+
+pub const StandardID = packed struct(u64) {
+    pal_b: bool,
+    pal_b1: bool,
+    pal_g: bool,
+    pal_h: bool,
+    pal_i: bool,
+    pal_d: bool,
+    pal_d1: bool,
+    pal_k: bool,
+    pal_m: bool,
+    pal_n: bool,
+    pal_nc: bool,
+    pal_60: bool,
+    ntsc_m: bool,
+    ntsc_m_jp: bool,
+    ntsc_443: bool,
+    ntsc_m_kr: bool,
+    secam_b: bool,
+    secam_d: bool,
+    secam_g: bool,
+    secam_h: bool,
+    secam_k: bool,
+    secam_k1: bool,
+    secam_l: bool,
+    secam_lc: bool,
+    atsc_8_vsb: bool,
+    atsc_16_vsb: bool,
+    reserved: u38,
+
+    pub fn format(self: StandardID, writer: anytype) !void {
         try format_bits(self, writer);
     }
 };
@@ -3012,13 +3073,17 @@ pub const DvTimingsCap = extern struct {
 pub const Input = extern struct {
     index: u32,
     name: [31:0]u8,
-    type: u32,
+    type: InputType,
     audioset: u32,
     tuner: u32,
-    std: u64,
-    status: u32,
-    capabilities: u32,
+    std: StandardID,
+    status: InputStatusFlags,
+    capabilities: InputCapabilities,
     reserved: [3]u32,
+
+    pub fn format(self: Input, writer: anytype) !void {
+        try format_struct(self, writer);
+    }
 };
 
 pub const Output = extern struct {
