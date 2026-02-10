@@ -1,5 +1,8 @@
+//! This is the central access point for this library
+//! 
+
 const std = @import("std");
-const v4l2 = @import("./root.zig");
+const v4l2 = @import("./v4l2.zig");
 const func = @import("./func.zig");
 const ioctllib = @import("./ioctl.zig");
 
@@ -13,6 +16,12 @@ const Device = @This();
 fd: std.posix.fd_t,
 index: u8,
 
+fn indexToPath(number: u8, buf: []u8) ![]u8 {
+    return try std.fmt.bufPrint(buf, "/dev/video{}", .{number});
+}
+
+/// Initialize device from path (ex: /dev/video0)
+///
 pub fn init(path: []const u8) !Device {
     return Device{
         .fd = try std.posix.open(path, .{ .ACCMODE = .RDWR, .NONBLOCK = false }, 0o664),
@@ -21,8 +30,8 @@ pub fn init(path: []const u8) !Device {
 }
 
 pub fn fromId(number: u8) !Device {
-    var path_buf: [32]u8 = undefined;
-    const path = try std.fmt.bufPrint(&path_buf, "/dev/video{}", .{number});
+    var buf: [32]u8 = undefined;
+    const path = try indexToPath(number, &buf);
     return init(path);
 }
 
@@ -34,8 +43,8 @@ fn ioctl(self: Device, request: v4l2.IOC, arg: *anyopaque) !usize {
     return func.ioctl(self.fd, request, arg);
 }
 
-pub fn getPath(self: Device) []const u8 {
-    return self.filename;
+pub fn getPath(self: Device, buf: []u8) ![]const u8 {
+    return indexToPath(self.index, buf);
 }
 
 pub fn getIndex(self: Device) u8 {

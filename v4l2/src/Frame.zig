@@ -1,5 +1,5 @@
 const std = @import("std");
-const v4l2 = @import("./root.zig");
+const v4l2 = @import("./v4l2.zig");
 const Buffer = v4l2.Buffer;
 const Format = v4l2.Format;
 

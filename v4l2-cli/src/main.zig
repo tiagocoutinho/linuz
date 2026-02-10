@@ -71,8 +71,9 @@ fn list_devices() !void {
 }
 
 pub fn list_device(n: u8) !void {
-    print("Device: /dev/video{d}\n", .{n});
     const dev = try v4l2.Device.fromId(n);
+    var path: [64]u8 = undefined;
+    print("Device: {s}\n", .{try dev.getPath(&path)});
     defer dev.deinit();
     const caps = try dev.queryCapability();
     try show_info(dev, caps);

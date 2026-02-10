@@ -1,3 +1,18 @@
+//! Welcome to the V4L2 zig library
+//!
+//! Here's a no brainer:
+//!
+//! ```bash
+//! $ zig fetch git+https://
+//! ```
+//! ```zig
+//! 
+//! const v4l2 = @import("v4l2");
+//!
+//! pub fn main() void {
+//! }
+//! ```
+
 const std = @import("std");
 const cv4l2 = @cImport({
     @cInclude("linux/v4l2-common.h");
@@ -8,13 +23,35 @@ const cv4l2 = @cImport({
     @cInclude("linux/v4l2-subdev.h");
 });
 
-pub const func = @import("./func.zig");
-pub const Device = @import("./device.zig");
-pub const VideoCapture = @import("./capture.zig");
-pub const BufferManager = @import("./buffer.zig");
-pub const Stream = @import("./stream.zig");
-pub const Frame = @import("./frame.zig");
+const func = @import("./func.zig");
+pub const Device = @import("./Device.zig");
+pub const VideoCapture = @import("./Capture.zig");
+pub const BufferManager = @import("./BufferManager.zig");
+pub const Stream = @import("./Stream.zig");
+pub const Frame = @import("./Frame.zig");
 
+pub const queryCapability = func.queryCapability;
+pub const getFormat = func.getFormat;
+pub const iterFormats = func.iterFormats;
+pub const iterFrameSizes = func.iterFrameSizes;
+pub const iterFrameIntervals = func.iterFrameIntervals;
+pub const iterInputs = func.iterInputs;
+pub const setFormat = func.setFormat;
+pub const getTimePerFame = func.getTimePerFame;
+pub const getFPS = func.getFPS;
+pub const setTimePerFrame = func.setTimePerFrame;
+pub const setFPS = func.setFPS;
+pub const requestBuffers = func.requestBuffers;
+pub const queryBuffer = func.queryBuffer;
+pub const enqueueBufferRaw = func.enqueueBufferRaw;
+pub const enqueueBuffer = func.enqueueBuffer;
+pub const dequeueBuffer = func.dequeueBuffer;
+pub const dequeueEvent = func.dequeueEvent;
+pub const mmapBuffer = func.mmapBuffer;
+pub const streamOn = func.streamOn;
+pub const streamOff = func.streamOff;
+pub const getInput = func.getInput;
+pub const setInput = func.setInput;
 pub const PathIterator = func.PathIterator;
 
 const timeval = std.c.timeval;
@@ -1902,7 +1939,7 @@ fn format_bits(value: anytype, writer: anytype) !void {
     try writer.print("]", .{});
 }
 
-pub fn format_struct(struct_: anytype, writer: anytype) !void {
+fn format_struct(struct_: anytype, writer: anytype) !void {
     var first: bool = true;
     inline for (std.meta.fields(@TypeOf(struct_))) |field| {
         if (!first) {

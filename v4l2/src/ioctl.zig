@@ -1,5 +1,5 @@
 const std = @import("std");
-const v4l2 = @import("./root.zig");
+const v4l2 = @import("./v4l2.zig");
 
 const _ioctl = std.posix.system.ioctl;
 const _errno = std.posix.errno;

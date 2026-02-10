@@ -1,0 +1,28 @@
+.{
+    .name = .v4l2_gl,
+    .version = "0.0.0",
+    .fingerprint = 0x82876c2c18ca5e84, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.14.0",
+    .dependencies = .{
+        .v4l2 = .{
+            .path = "../v4l2",
+        },
+        .zigglgen = .{
+            .url = "git+https://github.com/castholm/zigglgen.git#6b21369ac50de8826f8af60a7edb33693b4ec7bf",
+            .hash = "zigglgen-0.5.0-zigglr_CLwBs1aABtYVtxNPo1SB8AzgKMVouoqULqkDQ",
+        },
+        .clap = .{
+            .url = "https://github.com/Hejsil/zig-clap/archive/refs/tags/0.11.0.tar.gz",
+            .hash = "clap-0.11.0-oBajB-HnAQDPCKYzwF7rO3qDFwRcD39Q0DALlTSz5H7e",
+        },
+        .rgfw = .{
+            .url = "git+https://codeberg.org/Zettexe/rgfw-zig#b7a3d16ece52f9bd8872b08e20f9520e90042e97",
+            .hash = "rgfw_zig-0.1.1-O4MsWfWvAAB0OJYoFhH4Di4CV45GTCC4nr-Cv4RR4-8d",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
