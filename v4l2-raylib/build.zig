@@ -45,6 +45,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .imports = &.{
             lib(b, "v4l2", target, optimize),
+            lib(b, "clap", target, optimize),
         },
     });
     const exe = b.addExecutable(.{

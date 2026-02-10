@@ -6,7 +6,6 @@ const v4l2 = @import("./v4l2.zig");
 const func = @import("./func.zig");
 const ioctllib = @import("./ioctl.zig");
 
-const Allocator = std.mem.Allocator;
 const linux = std.os.linux;
 
 const Iterator = ioctllib.Iterator;

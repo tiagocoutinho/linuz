@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.14.0",
     .dependencies = .{
         .v4l2 = .{
-            .path = "../v4l2",
+            .path = "..",
         },
         .zigglgen = .{
             .url = "git+https://github.com/castholm/zigglgen.git#6b21369ac50de8826f8af60a7edb33693b4ec7bf",

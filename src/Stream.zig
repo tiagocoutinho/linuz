@@ -1,8 +1,6 @@
 const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 
-const Allocator = std.mem.Allocator;
-
 const VideoCapture = v4l2.VideoCapture;
 const BufferManager = v4l2.BufferManager;
 const Buffer = v4l2.Buffer;
@@ -35,7 +33,13 @@ pub fn deinit(self: Stream) void {
     self.buffer.deinit();
 }
 
-pub fn read(self: Stream) !Frame {
-    const frame = try self.buffer.read();
-    return Frame{ .data = frame.@"0", .buffer = frame.@"1", .fmt = self.format };
+pub fn next(self: Stream) !Frame {
+    const data, const buffer = try self.buffer.read();
+    return Frame{ .data = data, .buffer = buffer, .fmt = self.format };
+}
+
+pub fn destroyFrame(self: Stream, frame: *Frame) void {
+    var buf = frame.buffer;
+    self.buffer.enqueue(&buf) catch {};
+    frame.data = "";
 }

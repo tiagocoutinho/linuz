@@ -67,7 +67,5 @@ pub fn read(self: BufferManager) !struct { []u8, Buffer } {
     const buffer = try self.dequeue();
     const memory = self.memories[buffer.index];
     const data = memory[0..buffer.bytesused];
-    var copy = buffer;
-    try self.enqueue(&copy);
     return .{ data, buffer };
 }

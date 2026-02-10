@@ -1,5 +1,6 @@
 const std = @import("std");
 const v4l2 = @import("v4l2");
+const clap = @import("clap");
 const ray = @cImport({
     @cInclude("raylib.h");
 });
@@ -16,13 +17,32 @@ pub fn main() !void {
     var gpa = std.heap.GeneralPurposeAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
+
+    const params = comptime clap.parseParamsComptime(
+        \\-h, --help             Display this help and exit.
+        \\-d, --device <u8>      Device number
+    );
+    const parsers = .{
+        .u8 = clap.parsers.int(u8, 0),
+    };
+    var res = try clap.parse(clap.Help, &params, parsers, .{
+        .allocator = allocator,
+    });
+    defer res.deinit();
+
+    if (res.args.help != 0) {
+        return clap.helpToFile(.stderr(), clap.Help, &params, .{});
+    }
+    
+    const n = res.args.device orelse 0;
+    
     ray.SetTraceLogLevel(ray.LOG_WARNING);
 
-    const dev = try v4l2.Device.fromId(10);
+    const dev = try v4l2.Device.fromId(n);
     defer dev.deinit();
     const caps = try dev.queryCapability();
     const video_capture = v4l2.VideoCapture.init(dev);
-    _ = try video_capture.setFormat(640, 480, v4l2.PixelFmt.grey);
+    _ = try video_capture.setFormat(1280, 960, v4l2.PixelFmt.grey);
     try video_capture.setTimePerFrame(.{ .numerator = 1, .denominator = 120 });
     const fmt = try video_capture.getFormat();
 
@@ -48,8 +68,8 @@ pub fn main() !void {
         ray.ClearBackground(ray.GRAY);
         ray.DrawText(&caps.card, 20, 25, 30, ray.DARKBLUE);
 
-        const frame = try stream.read();
-        print("Frame #{}\n", .{frame.frameNb()});
+        var frame = try stream.next();
+        defer stream.destroyFrame(&frame);
 
         if (frameNb == 0) {
             const img: ray.Image = .{
