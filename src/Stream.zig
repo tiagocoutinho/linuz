@@ -35,11 +35,10 @@ pub fn deinit(self: Stream) void {
 
 pub fn next(self: Stream) !Frame {
     const data, const buffer = try self.buffer.read();
-    return Frame{ .data = data, .buffer = buffer, .fmt = self.format };
+    return Frame{ .data = data, .buffer = buffer, .fmt = self.format};
 }
 
 pub fn destroyFrame(self: Stream, frame: *Frame) void {
-    var buf = frame.buffer;
-    self.buffer.enqueue(&buf) catch {};
+    self.buffer.enqueue(&frame.buffer) catch {};
     frame.data = "";
 }

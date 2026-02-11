@@ -87,7 +87,7 @@ pub fn iterInputs(fd: Fd) Iterator(v4l2.Input) {
     return Iterator(v4l2.Input).init(fd, IOC.enuminput, inp);
 }
 
-pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !v4l2.Format {
+pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !void {
     var fmt: v4l2.Format = undefined;
     fmt.type = buffer_type;
     fmt.fmt.pix.pixelformat = pixel_format;
@@ -97,7 +97,6 @@ pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pix
     fmt.fmt.pix.bytesperline = 0;
     fmt.fmt.pix.sizeimage = 0;
     try ioctl(fd, IOC.s_fmt, &fmt);
-    return fmt;
 }
 
 pub fn getTimePerFame(fd: Fd, buffer_type: v4l2.BufType) !v4l2.Fract {
@@ -186,6 +185,10 @@ pub fn dequeueEvent(fd: Fd) !v4l2.Event {
 pub fn mmapBuffer(fd: Fd, buffer: *v4l2.Buffer) ![]u8 {
     std.log.debug("mmap fd={} length={} offset={}", .{ fd, buffer.length, buffer.m.offset });
     return std.posix.mmap(null, buffer.length, std.posix.PROT.READ | std.posix.PROT.WRITE, .{ .TYPE = .SHARED }, fd, buffer.m.offset);
+}
+
+pub fn munmap(memory: []u8) void {
+    std.posix.munmap(@alignCast(memory));
 }
 
 pub fn streamOn(fd: Fd, buffer_type: v4l2.BufType) !void {

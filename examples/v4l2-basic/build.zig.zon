@@ -1,0 +1,16 @@
+.{
+    .name = .v4l2_basic,
+    .version = "0.0.0",
+    .fingerprint = 0x783b35940ba08835,
+    .minimum_zig_version = "0.15.0",
+    .dependencies = .{
+        .v4l2 = .{
+            .path = "../..",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}

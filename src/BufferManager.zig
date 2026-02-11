@@ -63,9 +63,12 @@ pub fn dequeue(self: BufferManager) !Buffer {
     return try self.device.dequeueBuffer(self.buffer_type, self.memory);
 }
 
+pub fn dataAt(self: BufferManager, buffer: Buffer) []u8 {
+    return self.memories[buffer.index][0..buffer.bytesused];
+}
+
 pub fn read(self: BufferManager) !struct { []u8, Buffer } {
     const buffer = try self.dequeue();
-    const memory = self.memories[buffer.index];
-    const data = memory[0..buffer.bytesused];
+    const data = self.dataAt(buffer);
     return .{ data, buffer };
 }

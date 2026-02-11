@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.15.0",
     .dependencies = .{
         .v4l2 = .{
-            .path = "..",
+            .path = "../..",
         },
         .raylib = .{
             .url = "git+https://github.com/raysan5/raylib#8115b7e92202b2c43dc9852b3ac678e45bf3649b",

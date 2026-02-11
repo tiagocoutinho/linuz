@@ -2,14 +2,50 @@
 //!
 //! Here's a no brainer:
 //!
+//! 1. Fetch dependency
+//!
 //! ```bash
-//! $ zig fetch git+https://
+//! $ zig fetch --save="v4l2" git+https://codeberg.org/tiagocoutinho/v4l2.zig
 //! ```
-//! ```zig
+//!
+//! 2. Add dependency to build
 //! 
+//! ```zig
+//! // build.zig
+//!
+//!
+//! const v4l2 = b.dependency("v4l2", .{
+//!   .target = target,
+//!   .optimize = optimize,
+//! });
+//! exe.root_module.addImport("v4l2", v4l2.module("v4l2"));
+//! ```
+//!
+//! 3. Basic example
+//!
+//! ```zig
+//! const std = @import("std");
 //! const v4l2 = @import("v4l2");
 //!
-//! pub fn main() void {
+//! pub fn main() !void {
+//!     var args = std.process.args();
+//!     _ = args.skip();
+//!     const arg = args.next() orelse "0";
+//!     const n = try std.fmt.parseInt(u8, arg, 10);
+//!     const dev = try v4l2.Device.fromId(n);
+//!     const capture = v4l2.VideoCapture.init(dev);
+//!     try capture.setFormat(640, 480, .grey);
+//!     try capture.setFPS(10);
+//!     
+//!     const stream = try capture.stream(2);
+//!     defer stream.deinit();
+//!     
+//!     try stream.start();
+//!     while (true) {
+//!         var frame = try stream.dequeFrame();
+//!         defer stream.enqueueFrame(&frame) catch {};
+//!         std.debug.print("{f}\n", .{frame});
+//!     }
 //! }
 //! ```
 

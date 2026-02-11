@@ -1,18 +1,30 @@
 //! This is the central access point for this library
+//! Typical uses are initialization per path:
 //! 
+//! ```zig
+//! const dev = try Device.init("/dev/video1");
+//! defer dev.deinit();
+//! ```
+//! 
+//! or per index:
+//! 
+//! ```zig
+//! const dev = try Device.fromId(1)
+//! defer dev.deinit();
+//! ```
 
 const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const func = @import("./func.zig");
 const ioctllib = @import("./ioctl.zig");
 
-const linux = std.os.linux;
-
 const Iterator = ioctllib.Iterator;
-
 const Device = @This();
 
+/// Reference to the underling open file descriptor
 fd: std.posix.fd_t,
+
+/// Device index (calculated from the open path)
 index: u8,
 
 fn indexToPath(number: u8, buf: []u8) ![]u8 {
@@ -20,7 +32,6 @@ fn indexToPath(number: u8, buf: []u8) ![]u8 {
 }
 
 /// Initialize device from path (ex: /dev/video0)
-///
 pub fn init(path: []const u8) !Device {
     return Device{
         .fd = try std.posix.open(path, .{ .ACCMODE = .RDWR, .NONBLOCK = false }, 0o664),
@@ -28,12 +39,14 @@ pub fn init(path: []const u8) !Device {
     };
 }
 
+/// Initialize device from device number (ex: select 0 for /dev/video0, 1 for /dev/video1 and so on)
 pub fn fromId(number: u8) !Device {
     var buf: [32]u8 = undefined;
     const path = try indexToPath(number, &buf);
     return init(path);
 }
 
+/// Release all associated resources with the device.
 pub fn deinit(self: Device) void {
     std.posix.close(self.fd);
 }
@@ -42,23 +55,22 @@ fn ioctl(self: Device, request: v4l2.IOC, arg: *anyopaque) !usize {
     return func.ioctl(self.fd, request, arg);
 }
 
+/// Fill the given buffer device path (ex: /dev/video0). Returns a slice with valid text
 pub fn getPath(self: Device, buf: []u8) ![]const u8 {
     return indexToPath(self.index, buf);
 }
 
-pub fn getIndex(self: Device) u8 {
-    return self.index;
-}
-
+/// Returns the device capabilities
 pub fn queryCapability(self: Device) !v4l2.Capability {
     return func.queryCapability(self.fd);
 }
 
+/// Returns the active Format for the given buffer type
 pub fn getFormat(self: Device, buffer_type: v4l2.BufType) !v4l2.Format {
     return func.getFormat(self.fd, buffer_type);
 }
 
-pub fn setFormat(self: Device, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !v4l2.Format {
+pub fn setFormat(self: Device, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !void {
     return func.setFormat(self.fd, buffer_type, width, height, pixel_format);
 }
 
@@ -112,6 +124,10 @@ pub fn dequeueBuffer(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memor
 
 pub fn mmapBuffer(self: Device, buffer: *v4l2.Buffer) ![]u8 {
     return func.mmapBuffer(self.fd, buffer);
+}
+
+pub fn munmap(_: Device, data: []u8) void {
+    return func.munmap(data);
 }
 
 pub fn streamOn(self: Device, buffer_type: v4l2.BufType) !void {

@@ -1,50 +1,24 @@
 const std = @import("std");
 const v4l2 = @import("v4l2");
-const clap = @import("clap");
 const ray = @cImport({
     @cInclude("raylib.h");
 });
 
-const print = std.debug.print;
-const IOC = v4l2.IOC;
-const linux = std.os.linux;
-
-pub const std_options: std.Options = .{
-    .log_level = .info,
-};
-
 pub fn main() !void {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-    defer _ = gpa.deinit();
-    const allocator = gpa.allocator();
+    var args = std.process.args();
+    _ = args.skip();
+    const arg = args.next() orelse "0";
+    const n = try std.fmt.parseInt(u8, arg, 10);
 
-    const params = comptime clap.parseParamsComptime(
-        \\-h, --help             Display this help and exit.
-        \\-d, --device <u8>      Device number
-    );
-    const parsers = .{
-        .u8 = clap.parsers.int(u8, 0),
-    };
-    var res = try clap.parse(clap.Help, &params, parsers, .{
-        .allocator = allocator,
-    });
-    defer res.deinit();
-
-    if (res.args.help != 0) {
-        return clap.helpToFile(.stderr(), clap.Help, &params, .{});
-    }
-    
-    const n = res.args.device orelse 0;
-    
-    ray.SetTraceLogLevel(ray.LOG_WARNING);
+    ray.SetTraceLogLevel(ray.LOG_ERROR);
 
     const dev = try v4l2.Device.fromId(n);
     defer dev.deinit();
     const caps = try dev.queryCapability();
-    const video_capture = v4l2.VideoCapture.init(dev);
-    _ = try video_capture.setFormat(1280, 960, v4l2.PixelFmt.grey);
-    try video_capture.setTimePerFrame(.{ .numerator = 1, .denominator = 120 });
-    const fmt = try video_capture.getFormat();
+    const capture = v4l2.VideoCapture.init(dev);
+    try capture.setFormat(1280, 960, .grey);
+    try capture.setFPS(30);
+    const fmt = try capture.getFormat();
 
     const c_frame_width: c_int = @intCast(fmt.fmt.pix.width);
     const c_frame_height: c_int = @intCast(fmt.fmt.pix.height);
@@ -57,7 +31,7 @@ pub fn main() !void {
     var texture: ray.Texture2D = undefined;
     ray.SetTargetFPS(120);
 
-    const stream = try video_capture.arm(allocator, .{});
+    const stream = try capture.stream(2);
     defer stream.deinit();
     try stream.start();
     var frameNb: u64 = 0;
@@ -68,8 +42,8 @@ pub fn main() !void {
         ray.ClearBackground(ray.GRAY);
         ray.DrawText(&caps.card, 20, 25, 30, ray.DARKBLUE);
 
-        var frame = try stream.next();
-        defer stream.destroyFrame(&frame);
+        var frame = try stream.dequeFrame();
+        defer stream.enqueueFrame(&frame) catch {};
 
         if (frameNb == 0) {
             const img: ray.Image = .{
