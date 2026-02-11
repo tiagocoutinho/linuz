@@ -2,8 +2,6 @@ const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const ioctllib = @import("./ioctl.zig");
 
-const Allocator = std.mem.Allocator;
-
 const Device = v4l2.Device;
 const BufType = v4l2.BufType;
 const PixelFmt = v4l2.PixelFmt;
@@ -11,8 +9,6 @@ const Format = v4l2.Format;
 const Memory = v4l2.Memory;
 const Buffer = v4l2.Buffer;
 const Frame = v4l2.Frame;
-const BufferManager = v4l2.BufferManager;
-const video_capture = BufType.video_capture;
 const Iterator = ioctllib.Iterator;
 
 const Self = @This();
@@ -28,37 +24,37 @@ pub fn init(device: Device) Self {
 
 /// Get current video capture format
 pub fn getFormat(self: Self) !Format {
-    return self.device.getFormat(video_capture);
+    return self.device.getFormat(.video_capture);
 }
 
 /// Adjust the current video capture format
 pub fn setFormat(self: Self, width: u32, height: u32, pixel_format: PixelFmt) !void {
-    return self.device.setFormat(video_capture, width, height, pixel_format);
+    return self.device.setFormat(.video_capture, width, height, pixel_format);
 }
 
 /// Get the current frame period
 pub fn getTimePerFame(self: Self) !v4l2.Fract {
-    return self.device.getTimePerFame(video_capture);
+    return self.device.getTimePerFame(.video_capture);
 }
 
 /// Get the current frames per second 
 pub fn getFPS(self: Self) !f64 {
-    return self.device.getFPS(video_capture);
+    return self.device.getFPS(.video_capture);
 }
 
 /// Set frame period
 pub fn setTimePerFrame(self: Self, fraction: v4l2.Fract) !void {
-    return self.device.setTimePerFrame(video_capture, fraction);
+    return self.device.setTimePerFrame(.video_capture, fraction);
 }
 
 /// Set frames per second on the video capture 
 pub fn setFPS(self: Self, fps: u32) !void {
-    return self.device.setFPS(video_capture, fps);
+    return self.device.setFPS(.video_capture, fps);
 }
 
 /// List supported formats via iterator
 pub fn iterFormats(self: Self) Iterator(v4l2.Fmtdesc) {
-    return self.device.iterFormats(video_capture);
+    return self.device.iterFormats(.video_capture);
 }
 
 /// List supported frames sizes via iterator
@@ -105,16 +101,6 @@ pub fn munmap(self: Self, data: []u8) void {
     return self.device.munmap(data);
 }
 
-pub const AcquisitionOptions = struct {
-    memory: Memory = Memory.mmap,
-    nb_buffers: u8 = 2,
-};
-
-pub fn arm(self: Self, allocator: Allocator, options: AcquisitionOptions) !v4l2.Stream {
-    const buffer = try BufferManager.init(allocator, self.device, BufType.video_capture, options.memory, options.nb_buffers);
-    return v4l2.Stream.init(self, buffer);
-}
-
 fn Stream(comptime nb_buffers: u32) type {
 
     return struct {
@@ -126,7 +112,7 @@ fn Stream(comptime nb_buffers: u32) type {
         const CaptureStream = @This();
 
         pub fn init(capture: Self) !CaptureStream {
-            _ = try capture.requestBuffers(Memory.mmap, nb_buffers);
+            _ = try capture.requestBuffers(.mmap, nb_buffers);
             var result = CaptureStream{.capture = capture, .format = try capture.getFormat() };
             for (0..nb_buffers) |index| {
                 result.buffers[index] = try capture.queryBuffer(@intCast(index));
@@ -145,7 +131,7 @@ fn Stream(comptime nb_buffers: u32) type {
             for (s.memories) |memory| {
                 s.capture.munmap(memory);
             }
-            _ = s.capture.requestBuffers(Memory.mmap, 0) catch {
+            _ = s.capture.requestBuffers(.mmap, 0) catch {
                 std.log.warn("Failed to free buffers", .{});
             };
         }
@@ -173,6 +159,6 @@ fn Stream(comptime nb_buffers: u32) type {
 
 
 /// Arm the device with N mmap buffers ready for video capture.
-pub fn stream(self: Self, comptime nb_buffers: u32) !Stream(nb_buffers) {
+pub fn arm(self: Self, comptime nb_buffers: u32) !Stream(nb_buffers) {
     return Stream(nb_buffers).init(self);
 }

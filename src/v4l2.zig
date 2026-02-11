@@ -1,53 +1,4 @@
 //! Welcome to the V4L2 zig library
-//!
-//! Here's a no brainer:
-//!
-//! 1. Fetch dependency
-//!
-//! ```bash
-//! $ zig fetch --save="v4l2" git+https://codeberg.org/tiagocoutinho/v4l2.zig
-//! ```
-//!
-//! 2. Add dependency to build
-//! 
-//! ```zig
-//! // build.zig
-//!
-//!
-//! const v4l2 = b.dependency("v4l2", .{
-//!   .target = target,
-//!   .optimize = optimize,
-//! });
-//! exe.root_module.addImport("v4l2", v4l2.module("v4l2"));
-//! ```
-//!
-//! 3. Basic example
-//!
-//! ```zig
-//! const std = @import("std");
-//! const v4l2 = @import("v4l2");
-//!
-//! pub fn main() !void {
-//!     var args = std.process.args();
-//!     _ = args.skip();
-//!     const arg = args.next() orelse "0";
-//!     const n = try std.fmt.parseInt(u8, arg, 10);
-//!     const dev = try v4l2.Device.fromId(n);
-//!     const capture = v4l2.VideoCapture.init(dev);
-//!     try capture.setFormat(640, 480, .grey);
-//!     try capture.setFPS(10);
-//!     
-//!     const stream = try capture.stream(2);
-//!     defer stream.deinit();
-//!     
-//!     try stream.start();
-//!     while (true) {
-//!         var frame = try stream.dequeFrame();
-//!         defer stream.enqueueFrame(&frame) catch {};
-//!         std.debug.print("{f}\n", .{frame});
-//!     }
-//! }
-//! ```
 
 const std = @import("std");
 const cv4l2 = @cImport({
@@ -62,10 +13,10 @@ const cv4l2 = @cImport({
 const func = @import("./func.zig");
 pub const Device = @import("./Device.zig");
 pub const VideoCapture = @import("./Capture.zig");
-pub const BufferManager = @import("./BufferManager.zig");
-pub const Stream = @import("./Stream.zig");
 pub const Frame = @import("./Frame.zig");
 
+pub const open = func.open;
+pub const close = func.close;
 pub const queryCapability = func.queryCapability;
 pub const getFormat = func.getFormat;
 pub const iterFormats = func.iterFormats;

@@ -45,6 +45,12 @@ pub fn f64ToRational(x: f64) struct { numerator: u32, denominator: u32 } {
     return .{ .numerator = @as(u32, @intCast(num1)), .denominator = @as(u32, @intCast(den1)) };
 }
 
+pub fn open(path: []const u8) !std.posix.fd_t {
+    return std.posix.open(path, .{ .ACCMODE = .RDWR, .NONBLOCK = false }, 0o664);
+}
+
+pub const close = std.posix.close;
+
 pub fn getIndex(path: []const u8) !u8 {
     return try std.fmt.parseInt(u8, path[PREFIX.len..], 10);
 }
@@ -176,6 +182,14 @@ pub fn dequeueBuffer(fd: Fd, buffer_type: v4l2.BufType, memory: v4l2.Memory) !v4
     return buffer;
 }
 
+pub fn streamOn(fd: Fd, buffer_type: v4l2.BufType) !void {
+    try ioctl(fd, IOC.streamon, @constCast(&buffer_type));
+}
+
+pub fn streamOff(fd: Fd, buffer_type: v4l2.BufType) !void {
+    try ioctl(fd, IOC.streamoff, @constCast(&buffer_type));
+}
+
 pub fn dequeueEvent(fd: Fd) !v4l2.Event {
     var event: v4l2.Event = undefined;
     try ioctl(fd, IOC.dqevent, &event);
@@ -191,13 +205,7 @@ pub fn munmap(memory: []u8) void {
     std.posix.munmap(@alignCast(memory));
 }
 
-pub fn streamOn(fd: Fd, buffer_type: v4l2.BufType) !void {
-    try ioctl(fd, IOC.streamon, @constCast(&buffer_type));
-}
 
-pub fn streamOff(fd: Fd, buffer_type: v4l2.BufType) !void {
-    try ioctl(fd, IOC.streamoff, @constCast(&buffer_type));
-}
 
 pub fn getInput(fd: Fd) !u32 {
     var index: u32 = undefined;

@@ -31,10 +31,14 @@ fn indexToPath(number: u8, buf: []u8) ![]u8 {
     return try std.fmt.bufPrint(buf, "/dev/video{}", .{number});
 }
 
+fn ioctl(self: Device, request: v4l2.IOC, arg: *anyopaque) !usize {
+    return func.ioctl(self.fd, request, arg);
+}
+
 /// Initialize device from path (ex: /dev/video0)
 pub fn init(path: []const u8) !Device {
     return Device{
-        .fd = try std.posix.open(path, .{ .ACCMODE = .RDWR, .NONBLOCK = false }, 0o664),
+        .fd = try func.open(path),
         .index = try func.getIndex(path),
     };
 }
@@ -48,11 +52,7 @@ pub fn fromId(number: u8) !Device {
 
 /// Release all associated resources with the device.
 pub fn deinit(self: Device) void {
-    std.posix.close(self.fd);
-}
-
-fn ioctl(self: Device, request: v4l2.IOC, arg: *anyopaque) !usize {
-    return func.ioctl(self.fd, request, arg);
+    func.close(self.fd);
 }
 
 /// Fill the given buffer device path (ex: /dev/video0). Returns a slice with valid text
