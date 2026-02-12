@@ -34,7 +34,7 @@ pub fn main() !void {
     try capture.setFormat(640, 480, .grey);    // Set the capture format
     try capture.setFPS(10);                    // Set the capture speed
 
-    const stream = try capture.stream(2);      // Create a stream
+    const stream = try capture.arm(2);         // Arm the device. Get a reference to the stream 
     defer stream.deinit();                     // Make sure to cleanup at the end
     
     try stream.start();                        // Start the stream
@@ -44,5 +44,11 @@ pub fn main() !void {
         std.debug.print("{f}\n", .{frame});          // Basic formatting
     }
 }
-
 ```
+
+The attentive eye will notice there is no allocator needed anywhere. This is intentional.
+
+The call to `stream.dequeFrame()` brings the last finished frame buffer from kernel to
+user space so you have it reserved for you until you call `stream.enqueueFrame()`.
+This tells the kernel we don't need that buffer anymore so it can be reused to grab future
+frames. 

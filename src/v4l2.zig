@@ -1,7 +1,7 @@
 //! Welcome to the V4L2 zig library
 
 const std = @import("std");
-const cv4l2 = @cImport({
+pub const cv4l2 = @cImport({
     @cInclude("linux/v4l2-common.h");
     @cInclude("linux/v4l2-controls.h");
     @cInclude("linux/videodev2.h");
@@ -14,7 +14,9 @@ const func = @import("./func.zig");
 pub const Device = @import("./Device.zig");
 pub const VideoCapture = @import("./Capture.zig");
 pub const Frame = @import("./Frame.zig");
+pub const Controls = @import("./Controls.zig");
 
+pub const Fd = func.Fd;
 pub const open = func.open;
 pub const close = func.close;
 pub const queryCapability = func.queryCapability;
@@ -1795,10 +1797,9 @@ pub const CtrlType = enum(u32) {
     string = cv4l2.V4L2_CTRL_TYPE_STRING,
     bitmask = cv4l2.V4L2_CTRL_TYPE_BITMASK,
     integer_menu = cv4l2.V4L2_CTRL_TYPE_INTEGER_MENU,
-    compound_types = cv4l2.V4L2_CTRL_COMPOUND_TYPES,
-    u8 = cv4l2.V4L2_CTRL_TYPE_U8,
-    u16 = cv4l2.V4L2_CTRL_TYPE_U16,
-    u32 = cv4l2.V4L2_CTRL_TYPE_U32,
+    U8 = cv4l2.V4L2_CTRL_TYPE_U8,
+    U16 = cv4l2.V4L2_CTRL_TYPE_U16,
+    U32 = cv4l2.V4L2_CTRL_TYPE_U32,
     area = cv4l2.V4L2_CTRL_TYPE_AREA,
     hdr10_cll_info = cv4l2.V4L2_CTRL_TYPE_HDR10_CLL_INFO,
     hdr10_mastering_display = cv4l2.V4L2_CTRL_TYPE_HDR10_MASTERING_DISPLAY,
@@ -1948,6 +1949,28 @@ fn format_struct(struct_: anytype, writer: anytype) !void {
         }
     }
 }
+
+pub const ControlFlags = packed struct(u32) {
+    DISABLED: bool,
+    GRABBED: bool,
+    READ_ONLY: bool,
+    UPDATE: bool,
+    INACTIVE: bool,
+    SLIDER: bool,
+    WRITE_ONLY: bool,
+    VOLATILE: bool,
+    HAS_PAYLOAD: bool,
+    EXECUTE_ON_WRITE: bool,
+    MODIFY_LAYOUT: bool,
+    DYNAMIC_ARRAY: bool,
+    _reserved: u18,
+    NEXT_COMPOUND: bool,
+    NEXT_CTRL: bool,
+
+    pub fn format(self: ControlFlags, writer: anytype) !void {
+        try format_bits(self, writer);
+    }
+};
 
 pub const Capabilities = packed struct(u32) {
     VIDEO_CAPTURE: bool, // Is a video capture device
@@ -3194,21 +3217,25 @@ pub const Queryctrl = extern struct {
 
 pub const QueryExtCtrl = extern struct {
     id: u32,
-    type: u32,
-    name: [32]i8,
+    type: CtrlType,
+    name: [31:0]u8,
     minimum: i64,
     maximum: i64,
     step: u64,
     default_value: i64,
-    flags: u32,
+    flags: ControlFlags,
     elem_size: u32,
     elems: u32,
     nr_of_dims: u32,
     dims: [4]u32,
     reserved: [32]u32,
+
+    pub fn format(self: QueryExtCtrl, writer: anytype) !void {
+        try format_struct(self, writer);
+    }
 };
 
-pub const Querymenu = extern struct {
+pub const QueryMenu = extern struct {
     id: u32,
     index: u32,
     m: extern union {

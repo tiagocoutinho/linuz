@@ -80,6 +80,27 @@ pub fn list_device(n: u8) !void {
     if (caps.device_caps.VIDEO_CAPTURE == true) {
         try list_inputs(dev);
         //try list_formats(dev);
+        try list_controls(dev);
+    }
+}
+
+pub fn list_controls(dev: v4l2.Device) !void {
+    print("Controls:\n", .{});
+    const controls = v4l2.Controls.init(dev);
+    var it = controls.iterator();
+    while (try it.next()) |control| {
+        print("  #{} name='{s}' type={s} flags={f}\n", .{ control.id, control.name, @tagName(control.type), control.flags });
+        if (control.type == .menu) {
+            print("    menu=[", .{});
+            var options = dev.iterMenu(control.id);
+            while (try options.next()) |option| {
+                print("\"{s}\", ", .{option.m.name});
+            }
+            print("]\n", .{});
+        }
+        if (v4l2.Controls.canGetValue(control)) {
+            print("    value={}\n", .{controls.getValue(control.id) catch -99999});
+        }
     }
 }
 

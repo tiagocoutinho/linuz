@@ -22,19 +22,18 @@ pub fn ioctl(fd: Fd, request: IOC, arg: *anyopaque) !void {
     };
 }
 
-pub fn Iterator(comptime T: type) type {
+pub fn BaseIterator(comptime T: type) type {
     return struct {
         fd: Fd,
-        index: u32,
         request: IOC,
         obj: T,
+        index: u32 = 0,
 
         const Self = @This();
 
         pub fn init(fd: Fd, request: IOC, base: T) Self {
             return .{
                 .fd = fd,
-                .index = 0,
                 .request = request,
                 .obj = base,
             };
@@ -50,13 +49,33 @@ pub fn Iterator(comptime T: type) type {
         }
 
         pub fn next(self: *Self) !?T {
-            self.obj.index = self.index;
             const optional_result = try self.ioctl();
             if (optional_result) |result| {
                 self.index += 1;
                 return result;
             }
             return null;
+        }
+    };
+}
+
+pub fn Iterator(comptime T: type) type {
+    return struct {
+        it: BaseIterator(T),
+
+        const Self = @This();
+
+        pub fn init(fd: Fd, request: IOC, base: T) Self {
+            return .{.it = .init(fd, request, base)};
+        }
+
+        fn ioctl(self: *Self) !?T {
+            return self.it.ioctl();
+        }
+
+        pub fn next(self: *Self) !?T {
+            self.it.obj.index = self.it.index;
+            return self.it.next();
         }
     };
 }

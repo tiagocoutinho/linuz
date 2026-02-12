@@ -19,6 +19,8 @@ const func = @import("./func.zig");
 const ioctllib = @import("./ioctl.zig");
 
 const Iterator = ioctllib.Iterator;
+const ControlIterator = func.ControlIterator;
+
 const Device = @This();
 
 /// Reference to the underling open file descriptor
@@ -148,4 +150,20 @@ pub fn setInput(self: Device, index: u32) !void {
 
 pub fn iterInputs(self: Device) Iterator(v4l2.Input) {
     return func.iterInputs(self.fd);
+}
+
+pub fn iterControls(self: Device) ControlIterator {
+    return func.iterControls(self.fd);
+}
+
+pub fn iterMenu(self: Device, ctrl_id: u32) Iterator(v4l2.QueryMenu) {
+    return func.iterMenu(self.fd, ctrl_id);
+}
+
+pub fn setControlValue(self: Device, ctrl_id: u32, value: i32) !void {
+    return func.setControlValue(self.fd, ctrl_id, value);
+}
+
+pub fn getControlValue(self: Device, ctrl_id: u32) !i32 {
+    return func.getControlValue(self.fd, ctrl_id);
 }

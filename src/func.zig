@@ -2,13 +2,14 @@ const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const ioctllib = @import("./ioctl.zig");
 
-const Fd = std.posix.fd_t;
+pub const Fd = std.posix.fd_t;
 const Dir = std.fs.Dir;
 const linux = std.os.linux;
 const PREFIX = "/dev/video";
 const IOC = v4l2.IOC;
 const ioctl = ioctllib.ioctl;
 const Iterator = ioctllib.Iterator;
+const BaseIterator = ioctllib.BaseIterator;
 
 pub fn f64ToRational(x: f64) struct { numerator: u32, denominator: u32 } {
     const maxU32 = std.math.maxInt(u32);
@@ -92,6 +93,48 @@ pub fn iterInputs(fd: Fd) Iterator(v4l2.Input) {
     const inp: v4l2.Input = undefined;
     return Iterator(v4l2.Input).init(fd, IOC.enuminput, inp);
 }
+
+pub const ControlIterator = struct {
+    it: BaseIterator(v4l2.QueryExtCtrl),
+
+    fn init(fd: Fd) ControlIterator {
+        var ctrl: v4l2.QueryExtCtrl = undefined;
+        ctrl.id = v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_CTRL | v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_COMPOUND;
+        return .{ .it = .init(fd, IOC.query_ext_ctrl, ctrl)};
+    }
+    pub fn next(self: *ControlIterator) !?v4l2.QueryExtCtrl {
+        self.it.obj.id |= v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_CTRL | v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_COMPOUND;
+        while (try self.it.next()) |ctrl| {
+            if (ctrl.flags.DISABLED) {
+                continue;
+            }
+            return ctrl;
+        }
+        return null;
+    }
+};
+
+pub fn iterControls(fd: Fd) ControlIterator {
+    return ControlIterator.init(fd);
+}
+
+pub fn iterMenu(fd: Fd, ctrl_id: u32) Iterator(v4l2.QueryMenu) {
+    var query: v4l2.QueryMenu = undefined;
+    query.id = ctrl_id;
+    return Iterator(v4l2.QueryMenu).init(fd, IOC.querymenu, query);
+}
+
+pub fn setControlValue(fd: Fd, ctrl_id: u32, value: i32) !void {
+    const control: v4l2.Control = .{.id = ctrl_id, .value = value};
+    try ioctl(fd, .s_ctrl, &control);
+}
+
+pub fn getControlValue(fd: Fd, ctrl_id: u32) !i32 {
+    var control: v4l2.Control = undefined;
+    control.id = ctrl_id;
+    try ioctl(fd, .g_ctrl, &control);
+    return control.value;
+} 
 
 pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !void {
     var fmt: v4l2.Format = undefined;
@@ -205,8 +248,6 @@ pub fn munmap(memory: []u8) void {
     std.posix.munmap(@alignCast(memory));
 }
 
-
-
 pub fn getInput(fd: Fd) !u32 {
     var index: u32 = undefined;
     try ioctl(fd, IOC.g_input, &index);
@@ -275,3 +316,4 @@ pub const PathIterator = struct {
         return try std.fmt.parseUnsigned(u8, name["video".len..], 10);
     }
 };
+
