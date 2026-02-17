@@ -12,7 +12,7 @@ pub fn main() !void {
     try capture.setFormat(640, 480, .grey);
     try capture.setFPS(10);
 
-    const stream = try capture.arm(2);
+    const stream = try capture.arm(2, .mmap);
     defer stream.deinit();
 
     try stream.start();

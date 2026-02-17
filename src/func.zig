@@ -46,11 +46,13 @@ pub fn f64ToRational(x: f64) struct { numerator: u32, denominator: u32 } {
     return .{ .numerator = @as(u32, @intCast(num1)), .denominator = @as(u32, @intCast(den1)) };
 }
 
-pub fn open(path: []const u8) !std.posix.fd_t {
+pub fn open(path: []const u8) !Fd {
     return std.posix.open(path, .{ .ACCMODE = .RDWR, .NONBLOCK = false }, 0o664);
 }
 
-pub const close = std.posix.close;
+pub fn close(fd: Fd) void {
+    std.posix.close(fd);
+}
 
 pub fn getIndex(path: []const u8) !u8 {
     return try std.fmt.parseInt(u8, path[PREFIX.len..], 10);

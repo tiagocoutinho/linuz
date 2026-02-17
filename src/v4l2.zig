@@ -1,4 +1,6 @@
-//! Welcome to the V4L2 zig library
+//! Human friendly interface to the
+//! [video for linux](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/v4l2.html)
+//! sub-system in zig.
 
 const std = @import("std");
 const cv4l2 = @cImport({
@@ -16,7 +18,6 @@ pub const VideoCapture = @import("./Capture.zig");
 pub const Frame = @import("./Frame.zig");
 pub const Controls = @import("./Controls.zig");
 
-/// Video file descriptor type (std.os.linux.fd_t)
 pub const Fd = func.Fd;
 
 pub const open = func.open;

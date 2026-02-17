@@ -24,7 +24,7 @@ const ControlIterator = func.ControlIterator;
 const Device = @This();
 
 /// Reference to the underling open file descriptor
-fd: std.posix.fd_t,
+fd: v4l2.Fd,
 
 /// Device index (calculated from the open path)
 index: u8,
@@ -111,7 +111,6 @@ pub fn iterFrameSizes(self: Device, pixel_format: v4l2.PixelFmt) Iterator(v4l2.F
 pub fn iterFrameIntervals(self: Device, pixel_format: v4l2.PixelFmt, width: u32, height: u32) Iterator(v4l2.Frmivalenum) {
     return func.iterFrameIntervals(self.fd, pixel_format, width, height);
 }
-
 
 pub fn requestBuffers(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
     return func.requestBuffers(self.fd, buffer_type, memory, count);

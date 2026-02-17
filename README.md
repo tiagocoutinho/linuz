@@ -1,6 +1,10 @@
 # V4L2 zig library
 
-Human friendly interface to the video for linux sub-system in zig.
+Human friendly interface to the 
+[video for linux](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/v4l2.html)
+sub-system in zig.
+
+This library is compatible with **zig 0.15.x**.
 
 ## Setup
 
@@ -34,7 +38,7 @@ pub fn main() !void {
     try capture.setFormat(640, 480, .grey);    // Set the capture format
     try capture.setFPS(10);                    // Set the capture speed
 
-    const stream = try capture.arm(2);         // Arm the device. Get a reference to the stream 
+    const stream = try capture.arm(2, .mmap);  // Arm the device. Get a reference to the stream 
     defer stream.deinit();                     // Make sure to cleanup at the end
     
     try stream.start();                        // Start the stream
@@ -46,8 +50,7 @@ pub fn main() !void {
 }
 ```
 
-The attentive eye will notice there is no allocator needed anywhere. This is intentional.
-
+The attentive eye will notice there is no allocator needed anywhere.
 The call to `stream.dequeFrame()` brings the last finished frame buffer from kernel to
 user space so you have it reserved for you until you call `stream.enqueueFrame()`.
 This tells the kernel we don't need that buffer anymore so it can be reused to grab future
