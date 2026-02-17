@@ -9,7 +9,7 @@ pub fn main() !void {
     const dev = try v4l2.Device.fromId(n);
     defer dev.deinit();
     const capture = v4l2.VideoCapture.init(dev);
-    try capture.setFormat(640, 480, .grey);
+    try capture.setFormat(320, 240, .grey);
     try capture.setFPS(10);
 
     const stream = try capture.arm(2, .mmap);
@@ -17,8 +17,8 @@ pub fn main() !void {
 
     try stream.start();
     while (true) {
-        var frame = try stream.dequeFrame();
-        defer stream.enqueueFrame(&frame) catch {};
+        var frame = try stream.next();
+        defer stream.free(&frame) catch {};
         std.debug.print("{f}\n", .{frame});
     }
 }

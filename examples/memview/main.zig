@@ -57,8 +57,8 @@ pub fn main() !void {
         defer ray.EndDrawing();
 
         ray.ClearBackground(ray.GRAY);
-        var frame = try stream.dequeFrame();
-        defer stream.enqueueFrame(&frame) catch {};
+        var frame = try stream.next();
+        defer stream.free(&frame) catch {};
         ray.DrawText(&caps.card, 20, 25, 30, ray.DARKBLUE);
 
         for (0..nb) |i| {

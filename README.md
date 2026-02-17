@@ -43,15 +43,15 @@ pub fn main() !void {
     
     try stream.start();                        // Start the stream
     while (true) {
-        var frame = try stream.dequeFrame();         // Wait for a frame
-        defer stream.enqueueFrame(&frame) catch {};  // Give back the frame when we're done with it
+        var frame = try stream.next();               // Wait for a frame
+        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
         std.debug.print("{f}\n", .{frame});          // Basic formatting
     }
 }
 ```
 
-The attentive eye will notice there is no allocator needed anywhere.
-The call to `stream.dequeFrame()` brings the last finished frame buffer from kernel to
-user space so you have it reserved for you until you call `stream.enqueueFrame()`.
-This tells the kernel we don't need that buffer anymore so it can be reused to grab future
-frames. 
+The attentive eye will notice there is no allocator needed anywhere. 
+The call to `stream.next()` brings the last finished frame buffer from kernel
+to user space so you have it reserved for you until you call `stream.free(frame)`.
+This tells the kernel we don't need that buffer anymore so it can be reused to 
+grab future frames. 

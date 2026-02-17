@@ -183,15 +183,15 @@ fn Stream(comptime nb_buffers: u32) type {
             return self.capture.streamOff();
         }
 
-        pub fn dequeFrame(self: Self) !Frame {
+        pub fn next(self: Self) !Frame {
             const buffer = try self.capture.dequeueBuffer(.mmap);
             const data = self.memories[buffer.index][0..buffer.bytesused];
 
             return .{ .buffer = buffer, .data = data, .fmt = self.format };
         }
 
-        pub fn enqueueFrame(self: Self, frame: *Frame) !void {
-            _ = try self.capture.enqueueBufferRaw(&frame.buffer);
+        pub fn free(self: Self, frame: *Frame) !void {
+            return self.capture.enqueueBufferRaw(&frame.buffer);
         }
     };
 }
@@ -255,14 +255,14 @@ const StreamDynamic = struct {
         return self.capture.streamOff();
     }
 
-    pub fn dequeFrame(self: Self) !Frame {
+    pub fn next(self: Self) !Frame {
         const buffer = try self.capture.dequeueBuffer(.mmap);
         const data = self.memories[buffer.index][0..buffer.bytesused];
 
         return .{ .buffer = buffer, .data = data, .fmt = self.format };
     }
 
-    pub fn enqueueFrame(self: Self, frame: *Frame) !void {
+    pub fn free(self: Self, frame: *Frame) !void {
         _ = try self.capture.enqueueBufferRaw(&frame.buffer);
     }
 };

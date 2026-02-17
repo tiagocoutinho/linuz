@@ -1,3 +1,5 @@
+//! # V4L2 for zig
+//!
 //! Human friendly interface to the
 //! [video for linux](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/v4l2.html)
 //! sub-system in zig.
@@ -2929,6 +2931,10 @@ pub const Requestbuffers = extern struct {
     capabilities: BufferCapabilities,
     flags: u8,
     reserved: [3]u8,
+
+    pub fn format(self: Requestbuffers, writer: anytype) !void {
+        try format_struct(self, writer);
+    }
 };
 
 pub const Plane = extern struct {
