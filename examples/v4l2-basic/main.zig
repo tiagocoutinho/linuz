@@ -11,10 +11,10 @@ pub fn main() !void {
     const capture = v4l2.VideoCapture.init(dev);
     try capture.setFormat(640, 480, .grey);
     try capture.setFPS(10);
-    
+
     const stream = try capture.arm(2);
     defer stream.deinit();
-    
+
     try stream.start();
     while (true) {
         var frame = try stream.dequeFrame();

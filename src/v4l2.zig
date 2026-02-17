@@ -1,7 +1,7 @@
 //! Welcome to the V4L2 zig library
 
 const std = @import("std");
-pub const cv4l2 = @cImport({
+const cv4l2 = @cImport({
     @cInclude("linux/v4l2-common.h");
     @cInclude("linux/v4l2-controls.h");
     @cInclude("linux/videodev2.h");
@@ -16,7 +16,9 @@ pub const VideoCapture = @import("./Capture.zig");
 pub const Frame = @import("./Frame.zig");
 pub const Controls = @import("./Controls.zig");
 
+/// Video file descriptor type (std.os.linux.fd_t)
 pub const Fd = func.Fd;
+
 pub const open = func.open;
 pub const close = func.close;
 pub const queryCapability = func.queryCapability;
@@ -3194,7 +3196,7 @@ pub const ExtControl = extern struct {
 pub const ExtControls = extern struct {
     m: extern union {
         ctrl_class: u32,
-        which: u32,
+        which: ControlWhichValue,
     },
     count: u32,
     error_idx: u32,

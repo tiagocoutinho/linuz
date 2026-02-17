@@ -1,13 +1,13 @@
 //! This is the central access point for this library
 //! Typical uses are initialization per path:
-//! 
+//!
 //! ```zig
 //! const dev = try Device.init("/dev/video1");
 //! defer dev.deinit();
 //! ```
-//! 
+//!
 //! or per index:
-//! 
+//!
 //! ```zig
 //! const dev = try Device.fromId(1)
 //! defer dev.deinit();
@@ -72,37 +72,46 @@ pub fn getFormat(self: Device, buffer_type: v4l2.BufType) !v4l2.Format {
     return func.getFormat(self.fd, buffer_type);
 }
 
+/// Sets the active Format for the given buffer type
 pub fn setFormat(self: Device, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !void {
     return func.setFormat(self.fd, buffer_type, width, height, pixel_format);
 }
 
+/// Returns the current time per frame (period) for the given buffer type
 pub fn getTimePerFame(self: Device, buffer_type: v4l2.BufType) !v4l2.Fract {
     return func.getTimePerFame(self.fd, buffer_type);
 }
 
+/// Returns the frames per second for the given buffer type
 pub fn getFPS(self: Device, buffer_type: v4l2.BufType) !f64 {
     return func.getFPS(self.fd, buffer_type);
 }
 
+/// Sets the time per frame for the given buffer type
 pub fn setTimePerFrame(self: Device, buffer_type: v4l2.BufType, fraction: v4l2.Fract) !void {
     return func.setTimePerFrame(self.fd, buffer_type, fraction);
 }
 
+/// Sets the frames per second for the given buffer type
 pub fn setFPS(self: Device, buffer_type: v4l2.BufType, fps: u32) !void {
     return func.setFPS(self.fd, buffer_type, fps);
 }
 
+/// Iterate over the supported formats for the given buffer type on the active input
 pub fn iterFormats(self: Device, buffer_type: v4l2.BufType) Iterator(v4l2.Fmtdesc) {
     return func.iterFormats(self.fd, buffer_type);
 }
 
+/// Iterate over the supported frame sizes for the given buffer type on the active input
 pub fn iterFrameSizes(self: Device, pixel_format: v4l2.PixelFmt) Iterator(v4l2.Frmsizeenum) {
     return func.iterFrameSizes(self.fd, pixel_format);
 }
 
+/// Iterate over the supported intervals for the given buffer type on the active input
 pub fn iterFrameIntervals(self: Device, pixel_format: v4l2.PixelFmt, width: u32, height: u32) Iterator(v4l2.Frmivalenum) {
     return func.iterFrameIntervals(self.fd, pixel_format, width, height);
 }
+
 
 pub fn requestBuffers(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
     return func.requestBuffers(self.fd, buffer_type, memory, count);

@@ -66,7 +66,7 @@ pub fn Iterator(comptime T: type) type {
         const Self = @This();
 
         pub fn init(fd: Fd, request: IOC, base: T) Self {
-            return .{.it = .init(fd, request, base)};
+            return .{ .it = .init(fd, request, base) };
         }
 
         fn ioctl(self: *Self) !?T {

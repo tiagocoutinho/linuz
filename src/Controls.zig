@@ -40,4 +40,3 @@ pub fn setValue(self: Self, id: u32, value: i32) !void {
 pub fn getValue(self: Self, id: u32) !i32 {
     return self.device.getControlValue(id);
 }
-

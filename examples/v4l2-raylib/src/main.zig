@@ -5,6 +5,9 @@ const ray = @cImport({
 });
 
 pub fn main() !void {
+    var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
+    defer _ = gpa.deinit();
+    const allocator = gpa.allocator();
     var args = std.process.args();
     _ = args.skip();
     const arg = args.next() orelse "0";
@@ -39,8 +42,8 @@ pub fn main() !void {
     };
     texture = ray.LoadTextureFromImage(img);
 
-    const stream = try capture.arm(2);
-    defer stream.deinit();
+    const stream = try capture.armUser(allocator, 2);
+    defer stream.deinit(allocator);
     try stream.start();
     while (!ray.WindowShouldClose()) {
         ray.BeginDrawing();

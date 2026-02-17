@@ -37,7 +37,7 @@ pub fn getTimePerFame(self: Self) !v4l2.Fract {
     return self.device.getTimePerFame(.video_capture);
 }
 
-/// Get the current frames per second 
+/// Get the current frames per second
 pub fn getFPS(self: Self) !f64 {
     return self.device.getFPS(.video_capture);
 }
@@ -47,7 +47,7 @@ pub fn setTimePerFrame(self: Self, fraction: v4l2.Fract) !void {
     return self.device.setTimePerFrame(.video_capture, fraction);
 }
 
-/// Set frames per second on the video capture 
+/// Set frames per second on the video capture
 pub fn setFPS(self: Self, fps: u32) !void {
     return self.device.setFPS(.video_capture, fps);
 }
@@ -67,7 +67,7 @@ pub fn iterFrameIntervals(self: Self, pixel_format: v4l2.PixelFmt, width: u32, h
     return self.device.iterFrameIntervals(pixel_format, width, height);
 }
 
-/// Activate video capture 
+/// Activate video capture
 pub fn streamOn(self: Self) !void {
     try self.device.streamOn(BufType.video_capture);
 }
@@ -77,6 +77,7 @@ pub fn streamOff(self: Self) !void {
     try self.device.streamOff(BufType.video_capture);
 }
 
+/// Initiate
 pub fn requestBuffers(self: Self, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
     return self.device.requestBuffers(.video_capture, memory, count);
 }
@@ -102,7 +103,6 @@ pub fn munmap(self: Self, data: []u8) void {
 }
 
 fn Stream(comptime nb_buffers: u32) type {
-
     return struct {
         capture: Self,
         format: Format,
@@ -111,9 +111,10 @@ fn Stream(comptime nb_buffers: u32) type {
 
         const CaptureStream = @This();
 
-        pub fn init(capture: Self) !CaptureStream {
+        fn init(capture: Self) !CaptureStream {
+            var result: CaptureStream = .{ .capture = capture, .format = try capture.getFormat() };
             _ = try capture.requestBuffers(.mmap, nb_buffers);
-            var result = CaptureStream{.capture = capture, .format = try capture.getFormat() };
+            
             for (0..nb_buffers) |index| {
                 result.buffers[index] = try capture.queryBuffer(@intCast(index));
                 const buff = &result.buffers[index];
@@ -157,8 +158,73 @@ fn Stream(comptime nb_buffers: u32) type {
     };
 }
 
-
 /// Arm the device with N mmap buffers ready for video capture.
 pub fn arm(self: Self, comptime nb_buffers: u32) !Stream(nb_buffers) {
     return Stream(nb_buffers).init(self);
+}
+
+
+fn UserStream(comptime nb_buffers: u32) type {
+    return struct {
+        capture: Self,
+        format: Format,
+        buffers: [nb_buffers]Buffer = undefined,
+        memories: [nb_buffers][]u8 = undefined,
+
+        const CaptureStream = @This();
+
+        fn init(allocator: std.mem.Allocator, capture: Self) !CaptureStream {
+            const format = try capture.getFormat();
+            var result: CaptureStream = .{ .capture = capture, .format = format };
+            _ = try capture.requestBuffers(.userptr, nb_buffers);
+            const size = format.fmt.pix.sizeimage;
+            for (0..nb_buffers) |index| {
+                result.buffers[index] = try capture.queryBuffer(@intCast(index));
+                var buff = &result.buffers[index];
+                const mem = try allocator.alloc(u8, size);
+                buff.m.userptr = @intFromPtr(mem.ptr);
+                buff.length = @intCast( mem.len);
+                result.memories[index] = mem;
+                try capture.enqueueBufferRaw(buff);
+            }
+
+            return result;
+        }
+
+        pub fn deinit(s: CaptureStream, allocator: std.mem.Allocator) void {
+            s.capture.streamOff() catch {
+                std.log.warn("Failed to turn off stream", .{});
+            };
+            for (s.memories) |memory| {
+                allocator.free(memory);
+            }
+            _ = s.capture.requestBuffers(.mmap, 0) catch {
+                std.log.warn("Failed to free buffers", .{});
+            };
+        }
+
+        pub fn start(s: CaptureStream) !void {
+            return s.capture.streamOn();
+        }
+
+        pub fn stop(s: CaptureStream) !void {
+            return s.capture.streamOff();
+        }
+
+        pub fn dequeFrame(s: CaptureStream) !Frame {
+            const buffer = try s.capture.dequeueBuffer(.mmap);
+            const data = s.memories[buffer.index][0..buffer.bytesused];
+
+            return .{ .buffer = buffer, .data = data, .fmt = s.format };
+        }
+
+        pub fn enqueueFrame(s: CaptureStream, frame: *Frame) !void {
+            _ = try s.capture.enqueueBufferRaw(&frame.buffer);
+        }
+    };
+}
+
+
+pub fn armUser(self: Self, allocator: std.mem.Allocator, comptime nb_buffers: u32) !UserStream(nb_buffers) {
+    return UserStream(nb_buffers).init(allocator, self);
 }

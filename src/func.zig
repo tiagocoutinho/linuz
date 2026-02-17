@@ -100,7 +100,7 @@ pub const ControlIterator = struct {
     fn init(fd: Fd) ControlIterator {
         var ctrl: v4l2.QueryExtCtrl = undefined;
         ctrl.id = v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_CTRL | v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_COMPOUND;
-        return .{ .it = .init(fd, IOC.query_ext_ctrl, ctrl)};
+        return .{ .it = .init(fd, IOC.query_ext_ctrl, ctrl) };
     }
     pub fn next(self: *ControlIterator) !?v4l2.QueryExtCtrl {
         self.it.obj.id |= v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_CTRL | v4l2.cv4l2.V4L2_CTRL_FLAG_NEXT_COMPOUND;
@@ -125,7 +125,7 @@ pub fn iterMenu(fd: Fd, ctrl_id: u32) Iterator(v4l2.QueryMenu) {
 }
 
 pub fn setControlValue(fd: Fd, ctrl_id: u32, value: i32) !void {
-    const control: v4l2.Control = .{.id = ctrl_id, .value = value};
+    const control: v4l2.Control = .{ .id = ctrl_id, .value = value };
     try ioctl(fd, .s_ctrl, &control);
 }
 
@@ -134,7 +134,7 @@ pub fn getControlValue(fd: Fd, ctrl_id: u32) !i32 {
     control.id = ctrl_id;
     try ioctl(fd, .g_ctrl, &control);
     return control.value;
-} 
+}
 
 pub fn setFormat(fd: Fd, buffer_type: v4l2.BufType, width: u32, height: u32, pixel_format: v4l2.PixelFmt) !void {
     var fmt: v4l2.Format = undefined;
@@ -240,7 +240,6 @@ pub fn dequeueEvent(fd: Fd) !v4l2.Event {
 }
 
 pub fn mmapBuffer(fd: Fd, buffer: *v4l2.Buffer) ![]u8 {
-    std.log.debug("mmap fd={} length={} offset={}", .{ fd, buffer.length, buffer.m.offset });
     return std.posix.mmap(null, buffer.length, std.posix.PROT.READ | std.posix.PROT.WRITE, .{ .TYPE = .SHARED }, fd, buffer.m.offset);
 }
 
@@ -316,4 +315,3 @@ pub const PathIterator = struct {
         return try std.fmt.parseUnsigned(u8, name["video".len..], 10);
     }
 };
-

@@ -5,7 +5,7 @@ const v4l2 = @import("v4l2");
 const clap = @import("clap");
 
 fn create_texture(width: i32, height: i32) c_uint {
-    var texture: c_uint = 0; 
+    var texture: c_uint = 0;
     gl.GenTextures(1, @ptrCast(&texture));
     gl.BindTexture(gl.TEXTURE_2D, texture);
     gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -47,7 +47,7 @@ fn run(n: u8) !void {
 
     const dev = try v4l2.Device.fromId(n);
     defer dev.deinit();
-    
+
     const capture = v4l2.VideoCapture.init(dev);
     _ = try capture.setFormat(640, 480, v4l2.PixelFmt.rgb24);
     _ = try capture.setFPS(120);
@@ -91,9 +91,9 @@ fn run(n: u8) !void {
                 running = false;
                 break;
             }
-        } 
+        }
         const frame = try stream.read();
-        std.debug.print("Frame #{} {}x{} {*}\n", .{frame.frameNb(), frame.width(), frame.height(), frame.data.ptr});
+        std.debug.print("Frame #{} {}x{} {*}\n", .{ frame.frameNb(), frame.width(), frame.height(), frame.data.ptr });
         update_texture(texture, frame);
         drawLoop(window);
     }
@@ -113,7 +113,7 @@ fn drawLoop(window: *rgfw.Window) void {
 
         gl.TexCoord2f(1.0, 1.0);
         gl.Vertex3f(1.0, -1.0, 0.0);
-        
+
         gl.TexCoord2f(1.0, 0.0);
         gl.Vertex3f(1.0, 1.0, 0.0);
 
