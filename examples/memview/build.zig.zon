@@ -1,0 +1,24 @@
+.{
+    .name = .memview,
+    .version = "0.0.0",
+    .fingerprint = 0x912fabdccd2da202, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.15.2",
+    .dependencies = .{
+        .v4l2 = .{
+            .path = "../..",
+        },
+        .raylib = .{
+            .url = "git+https://github.com/raysan5/raylib#8115b7e92202b2c43dc9852b3ac678e45bf3649b",
+            .hash = "raylib-5.6.0-dev-whq8uIdHCQVPY7Dhpexuv6c6BzrW2sNmY2saUs-4QGpm",
+        },
+        .clap = .{
+            .url = "https://github.com/Hejsil/zig-clap/archive/refs/tags/0.11.0.tar.gz",
+            .hash = "clap-0.11.0-oBajB-HnAQDPCKYzwF7rO3qDFwRcD39Q0DALlTSz5H7e",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
