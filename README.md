@@ -52,30 +52,31 @@ pub fn main() !void {
 
 ## Video capture
 
-### Static capture
+Video capture can be made by creating a `Capture` object and setting
+up the acquisition parameters like this:
 
-By static we mean compile time known number of buffers
+```zig
+const dev = try Device.fromId(0)           // Open a device
+defer dev.deinit();
+
+const capture = Capture.init(dev);         // Capture interface
+try capture.setFormat(1280, 960, .rgb24);  // Setup capture
+try capture.setFPS(30);
+```
 
 ### Static memory map capture
 
+By static we mean compile time known number of buffers.
+
 ```zig
-fn acquire() !void {
-    const dev = try Device.fromId(0)                 // Open a device
-    defer dev.deinit();
+const stream = try capture.arm(2, .mmap);  // Arm the camera in memory map mode
+defer stream.deinit();
 
-    const capture = Capture.init(dev);               // Capture interface
-    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
-    try capture.setFPS(30);
-
-    const stream = try capture.arm(2, .mmap);        // Arm the camera in memory map mode
-    defer stream.deinit();
-
-    try stream.start();                              // Start the acquisition
-    while (true) {
-        var frame = try stream.next();               // Wait for a frame
-        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
-        std.debug.print("{f}\n", .{frame});          // Basic formatting
-    }
+try stream.start();                        // Start the acquisition
+while (true) {
+    var frame = try stream.next();         // Wait for a frame
+    defer stream.free(&frame) catch {};    // Give back the frame when we're done with it
+    std.debug.print("{f}\n", .{frame});    // Basic formatting
 }
 ```
 
@@ -90,27 +91,21 @@ grab future frames.
 ### Static user memory capture
 
 ```zig
-fn acquire() !void {
-    const dev = try Device.fromId(0)                 // Open a device
-    defer dev.deinit();
+var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
+defer _ = gpa.deinit();
+const allocator = gpa.allocator();
 
-    const capture = Capture.init(dev);               // Capture interface
-    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
-    try capture.setFPS(30);
+// Arm the camera in user ptr mode. Make sure to pass
+// an allocator able to reserve enough memory to store
+// at least N images 
+const stream = try capture.arm(2, .{.userptr = allocator});
+defer stream.deinit();
 
-    var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
-    defer _ = gpa.deinit();
-    const allocator = gpa.allocator();
-
-    const stream = try capture.arm(2, .{.userptr = allocator});
-    defer stream.deinit();
-
-    try stream.start();                              // Start the acquisition
-    while (true) {
-        var frame = try stream.next();               // Wait for a frame
-        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
-        std.debug.print("{f}\n", .{frame});          // Basic formatting
-    }
+try stream.start();                              // Start the acquisition
+while (true) {
+    var frame = try stream.next();               // Wait for a frame
+    defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+    std.debug.print("{f}\n", .{frame});          // Basic formatting
 }
 ```
 
@@ -121,28 +116,21 @@ required.
 ### Dynamic memory map capture
 
 ```zig
-fn acquire() !void {
-    const dev = try Device.fromId(0)                 // Open a device
-    defer dev.deinit();
+var buffer: [256]u8 = undefined;
+var fba: std.heap.FixedBufferAllocator = .init(&buffer);
+const allocator = fba.allocator();
 
-    const capture = Capture.init(dev);               // Capture interface
-    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
-    try capture.setFPS(30);
+// Arm the camera in memory map mode
+// The number of buffers could be something dynamic 
+// (ex.: passed as function argument)
+const stream = try capture.armDynamic(allocator, 2, .mmap);
+defer stream.deinit();
 
-    var buffer: [256]u8 = undefined;
-    var fba: std.heap.FixedBufferAllocator = .init(&buffer);
-    const allocator = fba.allocator();
-
-    // Arm the camera in memory map mode
-    const stream = try capture.armDynamic(allocator, 2, .mmap);
-    defer stream.deinit();
-
-    try stream.start();                              // Start the acquisition
-    while (true) {
-        var frame = try stream.next();               // Wait for a frame
-        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
-        std.debug.print("{f}\n", .{frame});          // Basic formatting
-    }
+try stream.start();                              // Start the acquisition
+while (true) {
+    var frame = try stream.next();               // Wait for a frame
+    defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+    std.debug.print("{f}\n", .{frame});          // Basic formatting
 }
 ```
 
@@ -152,32 +140,50 @@ fixed buffer allocator could be used in this case.
 ### Dynamic user memory capture
 
 ```zig
-fn acquire() !void {
-    const dev = try Device.fromId(0)                 // Open a device
-    defer dev.deinit();
+var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
+defer _ = gpa.deinit();
+const allocator = gpa.allocator();
 
-    const capture = Capture.init(dev);               // Capture interface
-    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
-    try capture.setFPS(30);
+// Arm the camera in user ptr mode. Make sure to pass
+// an allocator able to reserve enough memory to store
+// at least N images
+// The number of buffers could be something dynamic 
+// (ex.: passed as function argument)
+const stream = try capture.armDynamic(allocator, 2, .{.userptr = allocator});
+defer stream.deinit();
 
-    var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
-    defer _ = gpa.deinit();
-    const allocator = gpa.allocator();
-    const stream = try capture.armDynamic(allocator, 2, .{.userptr = allocator});
-    defer stream.deinit();
-
-    try stream.start();                              // Start the acquisition
-    while (true) {
-        var frame = try stream.next();               // Wait for a frame
-        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
-        std.debug.print("{f}\n", .{frame});          // Basic formatting
-    }
+try stream.start();                              // Start the acquisition
+while (true) {
+    var frame = try stream.next();               // Wait for a frame
+    defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+    std.debug.print("{f}\n", .{frame});          // Basic formatting
 }
 ```
 
-### Input selection
+### Inputs
 
-TODO
+Get active input index and input information:
+
+```zig
+const index: u32 = try dev.getInput();
+const input: v4l2.Input = try dev.getInputInfo(index);
+std.debug("Active input: {f}\n", .{input});
+```
+
+Set the current input:
+
+```zig
+try dev.setInput(0);
+```
+
+Iterate over all supported inputs:
+
+```zig
+var inputs = dev.iterInputs();
+while (try inputs.next()) |input| {
+    std.debug.print("{f}\n", .{input});
+}
+```
 
 ### Controls
 

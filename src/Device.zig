@@ -152,6 +152,10 @@ pub fn getInput(self: Device) !u32 {
     return func.getInput(self.fd);
 }
 
+pub fn getInputInfo(self: Device, index: u32) !v4l2.Input {
+    return func.getInputInfo(self.fd, index);
+}
+
 pub fn setInput(self: Device, index: u32) !void {
     return func.setInput(self.fd, index);
 }

@@ -259,6 +259,13 @@ pub fn setInput(fd: Fd, index: u32) !void {
     try ioctl(fd, IOC.s_input, @constCast(&index));
 }
 
+pub fn getInputInfo(fd: Fd, index: u32) !v4l2.Input {
+    var inp: v4l2.Input = undefined;
+    inp.index = index;
+    try ioctl(fd, IOC.enuminput, &inp);
+    return inp;
+}
+
 pub const PathIterator = struct {
     dir: Dir,
     iterator: Dir.Iterator,
