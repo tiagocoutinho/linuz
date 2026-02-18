@@ -1,3 +1,28 @@
+//! Video capture struct.
+//!
+//! ## Basic capture
+//!
+//! ```zig
+//! fn acquire() !void {
+//!     const dev = try Device.fromId(0)                 // Open a device
+//!     defer dev.deinit();
+//!
+//!     const capture = Capture.init(dev);               // Capture interface
+//!     try capture.setFormat(1280, 960, .rgb24);        // Setup capture
+//!     try capture.setFPS(30);
+//!
+//!     const stream = try capture.arm(2, .mmap);        // Arm the camera in memory map mode
+//!     defer stream.deinit();
+//!
+//!     try stream.start();                              // Start the acquisition
+//!     while (true) {
+//!         var frame = try stream.next();               // Wait for a frame
+//!         defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+//!         std.debug.print("{f}\n", .{frame});          // Basic formatting
+//!     }
+//! }
+
+
 const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const ioctllib = @import("./ioctl.zig");

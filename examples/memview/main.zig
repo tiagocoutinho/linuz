@@ -15,7 +15,7 @@ pub fn main() !void {
     const dev = try v4l2.Device.fromId(n);
     defer dev.deinit();
     const caps = try dev.queryCapability();
-    const capture = v4l2.VideoCapture.init(dev);
+    const capture = v4l2.Capture.init(dev);
     try capture.setFormat(1024, 768, .rgb24);
     try capture.setFPS(10);
     const fmt = try capture.getFormat();

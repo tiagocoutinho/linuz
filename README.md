@@ -29,7 +29,7 @@ Here is a basic example to get you started:
 const std = @import("std");
 const v4l2 = @import("v4l2");      // Import the v4l2 module
 const Device = v4l2.Device,        // Some helpers
-const Capture = v4l2.VideoCapture;
+const Capture = v4l2.Capture;
 
 pub fn main() !void {
     const dev = try Device.fromId(0);          // Create the device
@@ -50,8 +50,127 @@ pub fn main() !void {
 }
 ```
 
-The attentive eye will notice there is no allocator needed anywhere. 
+## Video capture
+
+### Static capture
+
+By static we mean compile time known number of buffers
+
+### Static memory map capture
+
+```zig
+fn acquire() !void {
+    const dev = try Device.fromId(0)                 // Open a device
+    defer dev.deinit();
+
+    const capture = Capture.init(dev);               // Capture interface
+    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
+    try capture.setFPS(30);
+
+    const stream = try capture.arm(2, .mmap);        // Arm the camera in memory map mode
+    defer stream.deinit();
+
+    try stream.start();                              // Start the acquisition
+    while (true) {
+        var frame = try stream.next();               // Wait for a frame
+        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+        std.debug.print("{f}\n", .{frame});          // Basic formatting
+    }
+}
+```
+
+The allocator free acquisition is possible because we use a compile time known
+number of buffers (2 in the examples) and using memory map acquisition.
+
 The call to `stream.next()` brings the last finished frame buffer from kernel
 to user space so you have it reserved for you until you call `stream.free(frame)`.
 This tells the kernel we don't need that buffer anymore so it can be reused to 
-grab future frames. 
+grab future frames.
+
+### Static user memory capture
+
+```zig
+fn acquire() !void {
+    const dev = try Device.fromId(0)                 // Open a device
+    defer dev.deinit();
+
+    const capture = Capture.init(dev);               // Capture interface
+    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
+    try capture.setFPS(30);
+
+    var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
+    defer _ = gpa.deinit();
+    const allocator = gpa.allocator();
+
+    const stream = try capture.arm(2, .{.userptr = allocator});
+    defer stream.deinit();
+
+    try stream.start();                              // Start the acquisition
+    while (true) {
+        var frame = try stream.next();               // Wait for a frame
+        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+        std.debug.print("{f}\n", .{frame});          // Basic formatting
+    }
+}
+```
+
+In case of user memory acquisition, the allocator is needed to provide memory
+for the image buffers (2 in the examples) so provide an adequate allocator is 
+required.
+
+### Dynamic memory map capture
+
+```zig
+fn acquire() !void {
+    const dev = try Device.fromId(0)                 // Open a device
+    defer dev.deinit();
+
+    const capture = Capture.init(dev);               // Capture interface
+    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
+    try capture.setFPS(30);
+
+    var buffer: [256]u8 = undefined;
+    var fba: std.heap.FixedBufferAllocator = .init(&buffer);
+    const allocator = fba.allocator();
+
+    // Arm the camera in memory map mode
+    const stream = try capture.armDynamic(allocator, 2, .mmap);
+    defer stream.deinit();
+
+    try stream.start();                              // Start the acquisition
+    while (true) {
+        var frame = try stream.next();               // Wait for a frame
+        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+        std.debug.print("{f}\n", .{frame});          // Basic formatting
+    }
+}
+```
+
+The allocator is needed to store a runtime known size array of buffers so a
+fixed buffer allocator could be used in this case.
+
+### Dynamic user memory capture
+
+```zig
+fn acquire() !void {
+    const dev = try Device.fromId(0)                 // Open a device
+    defer dev.deinit();
+
+    const capture = Capture.init(dev);               // Capture interface
+    try capture.setFormat(1280, 960, .rgb24);        // Setup capture
+    try capture.setFPS(30);
+
+    var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
+    defer _ = gpa.deinit();
+    const allocator = gpa.allocator();
+    const stream = try capture.armDynamic(allocator, 2, .{.userptr = allocator});
+    defer stream.deinit();
+
+    try stream.start();                              // Start the acquisition
+    while (true) {
+        var frame = try stream.next();               // Wait for a frame
+        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
+        std.debug.print("{f}\n", .{frame});          // Basic formatting
+    }
+}
+```

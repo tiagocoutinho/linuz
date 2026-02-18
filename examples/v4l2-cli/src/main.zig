@@ -9,7 +9,7 @@ pub const std_options: std.Options = .{
 };
 
 fn list_formats(dev: v4l2.Device) !void {
-    const capture = v4l2.VideoCapture.init(dev);
+    const capture = v4l2.Capture.init(dev);
 
     const curr_fmt = (try capture.getFormat()).fmt.pix;
     const curr_fps = try capture.getFPS();

@@ -16,7 +16,7 @@ const cv4l2 = @cImport({
 
 const func = @import("./func.zig");
 pub const Device = @import("./Device.zig");
-pub const VideoCapture = @import("./Capture.zig");
+pub const Capture = @import("./Capture.zig");
 pub const Frame = @import("./Frame.zig");
 pub const Controls = @import("./Controls.zig");
 

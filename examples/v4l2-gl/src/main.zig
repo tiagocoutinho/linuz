@@ -48,7 +48,7 @@ fn run(n: u8) !void {
     const dev = try v4l2.Device.fromId(n);
     defer dev.deinit();
 
-    const capture = v4l2.VideoCapture.init(dev);
+    const capture = v4l2.Capture.init(dev);
     _ = try capture.setFormat(640, 480, v4l2.PixelFmt.rgb24);
     _ = try capture.setFPS(120);
     const fmt = (try capture.getFormat()).fmt.pix;
