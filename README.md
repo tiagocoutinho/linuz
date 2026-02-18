@@ -43,9 +43,9 @@ pub fn main() !void {
     
     try stream.start();                        // Start the stream
     while (true) {
-        var frame = try stream.next();               // Wait for a frame
-        defer stream.free(&frame) catch {};          // Give back the frame when we're done with it
-        std.debug.print("{f}\n", .{frame});          // Basic formatting
+        var frame = try stream.next();         // Wait for a frame
+        defer stream.free(&frame) catch {};    // Give back the frame when we're done with it
+        std.debug.print("{f}\n", .{frame});    // Basic formatting
     }
 }
 ```
