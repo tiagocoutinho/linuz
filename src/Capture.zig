@@ -22,7 +22,6 @@
 //!     }
 //! }
 
-
 const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const ioctllib = @import("./ioctl.zig");
@@ -93,41 +92,51 @@ pub fn iterFrameIntervals(self: Capture, pixel_format: v4l2.PixelFmt, width: u32
     return self.device.iterFrameIntervals(pixel_format, width, height);
 }
 
-/// Activate video capture
+/// Start video capture stream
 pub fn streamOn(self: Capture) !void {
     try self.device.streamOn(BufType.video_capture);
 }
 
-/// Deactivate video capture
+/// Stop video capture stream
 pub fn streamOff(self: Capture) !void {
     try self.device.streamOff(BufType.video_capture);
 }
 
-/// Initiate
+/// Initiate memory mapped, user pointer or DMABUF based I/O.
+/// `count` represents the nb of buffers in the request
 pub fn requestBuffers(self: Capture, memory: Memory, count: u32) !v4l2.Requestbuffers {
     return self.device.requestBuffers(.video_capture, memory, count);
 }
 
+/// Query the status of a buffer
 pub fn queryBuffer(self: Capture, index: u32) !v4l2.Buffer {
     return self.device.queryBuffer(.video_capture, index);
 }
 
+/// Enqueue the given bufer
 pub fn enqueueBufferRaw(self: Capture, buffer: *v4l2.Buffer) !void {
     return self.device.enqueueBufferRaw(buffer);
 }
 
+/// Dequeue the next available buffer. If device is open in blocking mode it will
+/// wait for a frame to be ready if needed. Otherwise it will return an error if
+/// no frame is ready to read
 pub fn dequeueBuffer(self: Capture, memory: Memory) !v4l2.Buffer {
     return self.device.dequeueBuffer(.video_capture, memory);
 }
 
+/// Create a memory map for the given buffer and return a reference to it
 pub fn mmapBuffer(self: Capture, buffer: *v4l2.Buffer) ![]u8 {
     return self.device.mmapBuffer(buffer);
 }
 
+/// Free a previously created memory map
 pub fn munmap(self: Capture, data: []u8) void {
     return self.device.munmap(data);
 }
 
+/// Helper tagged union for the different memory acquisition modes
+/// Currently only mmap and userptr are supported
 pub const MemoryMode = union(v4l2.Memory) {
     mmap: void,
     userptr: Allocator,
@@ -136,6 +145,7 @@ pub const MemoryMode = union(v4l2.Memory) {
 
     const Self = @This();
 
+    /// Prepare memory for the given buffer
     fn arm(self: Self, capture: Capture, buffer: *Buffer, format: Format) ![]u8 {
         switch (self) {
             .mmap => return try capture.mmapBuffer(buffer),
@@ -150,6 +160,7 @@ pub const MemoryMode = union(v4l2.Memory) {
         }
     }
 
+    /// Free memory
     fn disarm(self: Self, capture: Capture, memory: []u8) void {
         switch (self) {
             .mmap => return capture.munmap(memory),
@@ -159,6 +170,7 @@ pub const MemoryMode = union(v4l2.Memory) {
     }
 };
 
+/// A Video capture stream. To be used as an iterator
 fn Stream(comptime nb_buffers: u32) type {
     return struct {
         capture: Capture,
@@ -195,33 +207,38 @@ fn Stream(comptime nb_buffers: u32) type {
             for (self.memories) |memory| {
                 self.memoryMode.disarm(self.capture, memory);
             }
-            _ = self.capture.requestBuffers(.mmap, 0) catch {
+            _ = self.capture.requestBuffers(self.memoryMode, 0) catch {
                 std.log.warn("Failed to free buffers", .{});
             };
         }
 
+        /// Start the stream
         pub fn start(self: Self) !void {
             return self.capture.streamOn();
         }
 
+        /// Stop the stream
         pub fn stop(self: Self) !void {
             return self.capture.streamOff();
         }
 
+        /// Get the next frame, blocking if necessary until a frame is ready
         pub fn next(self: Self) !Frame {
-            const buffer = try self.capture.dequeueBuffer(.mmap);
+            const buffer = try self.capture.dequeueBuffer(self.memoryMode);
             const data = self.memories[buffer.index][0..buffer.bytesused];
 
             return .{ .buffer = buffer, .data = data, .fmt = self.format };
         }
 
+        /// Free the frame so its data can be reused
         pub fn free(self: Self, frame: *Frame) !void {
             return self.capture.enqueueBufferRaw(&frame.buffer);
         }
     };
 }
 
-/// Arm the device with N mmap buffers ready for video capture.
+/// Arm the device with N mmap buffers ready for video capture. The number of buffers
+/// must be known at compile time
 pub fn arm(self: Capture, comptime nb_buffers: u32, mode: MemoryMode) !Stream(nb_buffers) {
     return Stream(nb_buffers).init(self, mode);
 }
@@ -265,7 +282,7 @@ const StreamDynamic = struct {
         for (self.memories) |memory| {
             self.memoryMode.disarm(self.capture, memory);
         }
-        _ = self.capture.requestBuffers(.mmap, 0) catch {
+        _ = self.capture.requestBuffers(self.memoryMode, 0) catch {
             std.log.warn("Failed to free buffers", .{});
         };
         self.allocator.free(self.buffers);
@@ -281,7 +298,7 @@ const StreamDynamic = struct {
     }
 
     pub fn next(self: Self) !Frame {
-        const buffer = try self.capture.dequeueBuffer(.mmap);
+        const buffer = try self.capture.dequeueBuffer(self.memoryMode);
         const data = self.memories[buffer.index][0..buffer.bytesused];
 
         return .{ .buffer = buffer, .data = data, .fmt = self.format };
