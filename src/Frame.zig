@@ -1,4 +1,3 @@
-const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 
 const Frame = @This();

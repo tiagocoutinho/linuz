@@ -5,7 +5,7 @@
 //! sub-system in zig.
 
 const std = @import("std");
-const cv4l2 = @cImport({
+pub const cv4l2 = @cImport({
     @cInclude("linux/v4l2-common.h");
     @cInclude("linux/v4l2-controls.h");
     @cInclude("linux/videodev2.h");

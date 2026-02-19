@@ -1,3 +1,4 @@
+const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const func = @import("./func.zig");
 
@@ -39,4 +40,14 @@ pub fn setValue(self: Self, id: u32, value: i32) !void {
 
 pub fn getValue(self: Self, id: u32) !i32 {
     return self.device.getControlValue(id);
+}
+
+pub fn getControlByName(self: Self, name: []const u8) !?v4l2.QueryExtCtrl {
+    var it = self.iterator();
+    while (try it.next()) |control| {
+        if (std.mem.startsWith(u8, &control.name, name) and control.name[name.len] == 0) {
+            return control;
+        }
+    }
+    return null;
 }

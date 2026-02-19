@@ -162,7 +162,7 @@ while (true) {
 
 ### Inputs
 
-Get active input index and input information:
+*Get active input index and input information:*
 
 ```zig
 const index: u32 = try dev.getInput();
@@ -170,13 +170,13 @@ const input: v4l2.Input = try dev.getInputInfo(index);
 std.debug("Active input: {f}\n", .{input});
 ```
 
-Set the current input:
+Set the active input:
 
 ```zig
 try dev.setInput(0);
 ```
 
-Iterate over all supported inputs:
+*Iterate over all supported inputs:*
 
 ```zig
 var inputs = dev.iterInputs();
@@ -187,4 +187,70 @@ while (try inputs.next()) |input| {
 
 ### Controls
 
-TODO
+*List controls:*
+
+```zig
+const controls = v4l2.Controls.init(dev);
+var it = controls.iterator();
+
+std.debug.print("Controls:\n", .{});
+while (try it.next()) |control| {
+    std.debug.print("  {f}", .{control});
+    if (control.type == .menu) {
+        std.debug.print("    menu=[", .{});
+        var options = dev.iterMenu(control.id);
+        while (try options.next()) |option| {
+            print("\"{s}\", ", .{option.m.name});
+        }
+        std.debug.print("]", .{});
+    }
+    std.debug.print("\n", .{});
+}
+```
+
+*Get control by name:*
+
+```zig
+const controls = v4l2.Controls.init(dev);
+
+if (controls.getControlByName("Brightness")) |brightness| {
+    std.debug.print("{f}\n", .{brightness});
+} else {
+    std.debug.print("Could not find brightness\n", .{});
+}
+```
+
+*Get control value:*
+
+```zig
+const controls = v4l2.Controls.init(dev);
+
+const brightness = controls.getControlByName("Brightness");
+if (brightness) |ctrl| {
+    if (v4l2.Controls.canGetValue(ctrl)) {
+        const value = try controls.getValue(ctrl.id);
+        std.debug.print("Brightness = {}\n", .{value});
+    } else {
+        std.debug.print("Cannot get brightness\n", .{});
+    }
+} else {
+    std.debug.print("Could not find brightness\n", .{});
+}
+```
+
+*Set control value:*
+
+```zig
+const controls = v4l2.Controls.init(dev);
+
+const brightness = controls.getControlByName("Brightness");
+if (brightness) |ctrl| {
+    if (v4l2.Controls.canSetValue(ctrl)) {
+        try controls.setValue(ctrl.id, 100);
+    } else {
+        std.debug.print("Cannot set brightness\n", .{});
+    }
+} else {
+    std.debug.print("Could not find brightness\n", .{});
+}
+```

@@ -127,7 +127,7 @@ pub fn iterMenu(fd: Fd, ctrl_id: u32) Iterator(v4l2.QueryMenu) {
 }
 
 pub fn setControlValue(fd: Fd, ctrl_id: u32, value: i32) !void {
-    const control: v4l2.Control = .{ .id = ctrl_id, .value = value };
+    var control: v4l2.Control = .{ .id = ctrl_id, .value = value };
     try ioctl(fd, .s_ctrl, &control);
 }
 
