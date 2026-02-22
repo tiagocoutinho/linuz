@@ -3196,7 +3196,6 @@ pub const ExtControl = extern struct {
         p_av1_film_grain: *CtrlAv1FilmGrain,
         p_hdr10_cll_info: *CtrlHdr10CllInfo,
         p_hdr10_mastering_display: *CtrlHdr10MasteringDisplay,
-        ptr: *null,
     },
 };
 
@@ -3241,6 +3240,22 @@ pub const QueryExtCtrl = extern struct {
 
     pub fn format(self: QueryExtCtrl, writer: anytype) !void {
         try format_struct(self, writer);
+    }
+
+    pub fn canGetValue(self: QueryExtCtrl) bool {
+        const flags = self.flags;
+        if (flags.DISABLED or flags.WRITE_ONLY or flags.INACTIVE or flags.HAS_PAYLOAD or self.type == .ctrl_class) {
+            return false;
+        }
+        return true;
+    }
+
+    pub fn canSetValue(self: QueryExtCtrl) bool {
+        const flags = self.flags;
+        if (flags.DISABLED or flags.READ_ONLY or flags.INACTIVE or flags.HAS_PAYLOAD or self.type == .ctrl_class) {
+            return false;
+        }
+        return true;
     }
 };
 

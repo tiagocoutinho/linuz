@@ -1,53 +1,57 @@
 const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const func = @import("./func.zig");
+const StrTable = @import("./StrTable.zig");
 
+const Allocator = std.mem.Allocator;
 const Device = v4l2.Device;
-
+const QueryExtCtrl = v4l2.QueryExtCtrl;
+const ControlsTable = StrTable.Table(QueryExtCtrl);
 const Self = @This();
 
 device: Device,
+table: ControlsTable,
 
-pub fn init(device: Device) Self {
+pub fn init(allocator: Allocator, device: Device) !Self {
+    var table = ControlsTable.init(allocator);
+    var it = device.iterControls();
+    while (try it.next()) |control| {
+        const meaningful = std.mem.span(@as([*:0]const u8, &control.name));
+        const copy = try allocator.dupe(u8, meaningful);
+        try table.put(copy, control);
+    }
     return .{
         .device = device,
+        .table = table,
     };
 }
 
-pub fn iterator(self: Self) func.ControlIterator {
-    return self.device.iterControls();
+pub fn deinit(self: *Self) void {
+    self.table.deinit();
 }
 
-pub fn canGetValue(ctrl: v4l2.QueryExtCtrl) bool {
-    const flags = ctrl.flags;
-    if (flags.DISABLED or flags.WRITE_ONLY or flags.INACTIVE or flags.HAS_PAYLOAD or ctrl.type == .ctrl_class) {
-        return false;
-    }
-    return true;
+pub fn getControl(self: *Self, name: []const u8) ?QueryExtCtrl {
+    return self.table.get(name);
 }
 
-pub fn canSetValue(ctrl: v4l2.QueryExtCtrl) bool {
-    const flags = ctrl.flags;
-    if (flags.DISABLED or flags.READ_ONLY or flags.INACTIVE or flags.HAS_PAYLOAD or ctrl.type == .ctrl_class) {
-        return false;
-    }
-    return true;
+pub fn getValueById(self: *Self, ctrl_id: u32) !i32 {
+    return self.device.getControlValue(ctrl_id);
 }
 
-pub fn setValue(self: Self, id: u32, value: i32) !void {
-    try self.device.setControlValue(id, value);
-}
-
-pub fn getValue(self: Self, id: u32) !i32 {
-    return self.device.getControlValue(id);
-}
-
-pub fn getControlByName(self: Self, name: []const u8) !?v4l2.QueryExtCtrl {
-    var it = self.iterator();
-    while (try it.next()) |control| {
-        if (std.mem.startsWith(u8, &control.name, name) and control.name[name.len] == 0) {
-            return control;
-        }
+pub fn getValue(self: *Self, name: []const u8) !?i32 {
+    if (self.getControl(name)) |ctrl| {
+        return try self.getValueById(ctrl.id);
     }
     return null;
+}
+
+pub fn setValueById(self: *Self, ctrl_id: u32, value: i32) !void {
+    return self.device.setControlValue(ctrl_id, value);
+}
+
+pub fn setValue(self: *Self, name: []const u8, value: i32) !void {
+    if (self.getControl(name)) |ctrl| {
+        return try self.setValueById(ctrl.id, value);
+    }
+    return error.NotFound;
 }

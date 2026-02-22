@@ -190,8 +190,7 @@ while (try inputs.next()) |input| {
 *List controls:*
 
 ```zig
-const controls = v4l2.Controls.init(dev);
-var it = controls.iterator();
+var it = dev.iterControls();
 
 std.debug.print("Controls:\n", .{});
 while (try it.next()) |control| {
@@ -208,49 +207,50 @@ while (try it.next()) |control| {
 }
 ```
 
-*Get control by name:*
+#### Controls table
+
+A `Controls` map is a helper class that stores all device controls providing a
+convenient way to access control by name:
 
 ```zig
-const controls = v4l2.Controls.init(dev);
+var controls = try v4l2.Controls.init(allocator, dev);
+defer controls.deinit();
+```
 
-if (controls.getControlByName("Brightness")) |brightness| {
-    std.debug.print("{f}\n", .{brightness});
+*Get control info by name:*
+
+```zig
+if (controls.getControl("Brightness")) |control| {
+    std.debug.print("{f}\n", .{control});
+    try controls.setValue("Brightness", value-1);
 } else {
-    std.debug.print("Could not find brightness\n", .{});
+    std.debug.print("Could not find Brightness control\n", .{});
 }
 ```
 
-*Get control value:*
+*Get control value by name:*
 
 ```zig
-const controls = v4l2.Controls.init(dev);
-
-const brightness = controls.getControlByName("Brightness");
-if (brightness) |ctrl| {
-    if (v4l2.Controls.canGetValue(ctrl)) {
-        const value = try controls.getValue(ctrl.id);
-        std.debug.print("Brightness = {}\n", .{value});
-    } else {
-        std.debug.print("Cannot get brightness\n", .{});
-    }
+if (try controls.getValue("Brightness")) |value| {
+    std.debug.print("Brightness={}\n", .{value});
 } else {
-    std.debug.print("Could not find brightness\n", .{});
+    std.debug.print("Could not find Brightness control\n", .{});
 }
 ```
 
-*Set control value:*
+*Set control value by name:*
 
 ```zig
-const controls = v4l2.Controls.init(dev);
-
-const brightness = controls.getControlByName("Brightness");
-if (brightness) |ctrl| {
-    if (v4l2.Controls.canSetValue(ctrl)) {
-        try controls.setValue(ctrl.id, 100);
-    } else {
-        std.debug.print("Cannot set brightness\n", .{});
-    }
-} else {
-    std.debug.print("Could not find brightness\n", .{});
-}
+try controls.setValue("Brightness", 100);
 ```
+
+*Set/Get control value from control*
+
+```zig
+const control = controls.getControl("Brightness").?;
+
+try controls.setValueById(control.id, 101);
+std.debug.print("Brightness={}\n", .{try controls.getValueById(control.id)});
+
+```
+
