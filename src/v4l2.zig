@@ -3,6 +3,8 @@
 //! Human friendly interface to the
 //! [video for linux](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/v4l2.html)
 //! sub-system in zig.
+//!
+//! The high level structures are `Device`, `Capture`, `Frame` and `Controls`.
 
 const std = @import("std");
 pub const cv4l2 = @cImport({

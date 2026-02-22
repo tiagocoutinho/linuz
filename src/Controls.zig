@@ -12,6 +12,7 @@ const Self = @This();
 device: Device,
 table: ControlsTable,
 
+/// Initialize Controls for the given device
 pub fn init(allocator: Allocator, device: Device) !Self {
     var table = ControlsTable.init(allocator);
     var it = device.iterControls();
@@ -26,18 +27,22 @@ pub fn init(allocator: Allocator, device: Device) !Self {
     };
 }
 
+/// Cleanup internal fields
 pub fn deinit(self: *Self) void {
     self.table.deinit();
 }
 
+/// Get control information by name
 pub fn getControl(self: *Self, name: []const u8) ?QueryExtCtrl {
     return self.table.get(name);
 }
 
+/// Get current value for the given control id
 pub fn getValueById(self: *Self, ctrl_id: u32) !i32 {
     return self.device.getControlValue(ctrl_id);
 }
 
+/// Get current value for the given control name
 pub fn getValue(self: *Self, name: []const u8) !?i32 {
     if (self.getControl(name)) |ctrl| {
         return try self.getValueById(ctrl.id);
@@ -45,10 +50,12 @@ pub fn getValue(self: *Self, name: []const u8) !?i32 {
     return null;
 }
 
+/// Set control value for the given ID
 pub fn setValueById(self: *Self, ctrl_id: u32, value: i32) !void {
     return self.device.setControlValue(ctrl_id, value);
 }
 
+/// Set control value for the given control name
 pub fn setValue(self: *Self, name: []const u8, value: i32) !void {
     if (self.getControl(name)) |ctrl| {
         return try self.setValueById(ctrl.id, value);

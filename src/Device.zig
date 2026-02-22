@@ -112,70 +112,87 @@ pub fn iterFrameIntervals(self: Device, pixel_format: v4l2.PixelFmt, width: u32,
     return func.iterFrameIntervals(self.fd, pixel_format, width, height);
 }
 
+/// Reserve the given amount of buffers of the given type and memory
 pub fn requestBuffers(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, count: u32) !v4l2.Requestbuffers {
     return func.requestBuffers(self.fd, buffer_type, memory, count);
 }
 
+/// Ask for buffer information
 pub fn queryBuffer(self: Device, buffer_type: v4l2.BufType, index: u32) !v4l2.Buffer {
     return func.queryBuffer(self.fd, buffer_type, index);
 }
 
+/// Gives back the buffer to the kernel
 pub fn enqueueBufferRaw(self: Device, buffer: *v4l2.Buffer) !void {
     return func.enqueueBufferRaw(self.fd, buffer);
 }
 
+/// Gives back the buffer to the kernel
 pub fn enqueueBuffer(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory, index: u32, size: u32) !v4l2.Buffer {
     return func.enqueueBuffer(self.fd, buffer_type, memory, index, size);
 }
 
+/// Asks for the next ready buffer potentially blocking if needed
 pub fn dequeueBuffer(self: Device, buffer_type: v4l2.BufType, memory: v4l2.Memory) !v4l2.Buffer {
     return try func.dequeueBuffer(self.fd, buffer_type, memory);
 }
 
+/// Returns the memory for the given memory map buffer
 pub fn mmapBuffer(self: Device, buffer: *v4l2.Buffer) ![]u8 {
     return func.mmapBuffer(self.fd, buffer);
 }
 
+/// Unmap the given data
 pub fn munmap(_: Device, data: []u8) void {
     return func.munmap(data);
 }
 
+/// Start stream
 pub fn streamOn(self: Device, buffer_type: v4l2.BufType) !void {
     try func.streamOn(self.fd, buffer_type);
 }
 
+/// Stop stream
 pub fn streamOff(self: Device, buffer_type: v4l2.BufType) !void {
     try func.streamOff(self.fd, buffer_type);
 }
 
+/// Get the active input index
 pub fn getInput(self: Device) !u32 {
     return func.getInput(self.fd);
 }
 
+/// Get the active input information
 pub fn getInputInfo(self: Device, index: u32) !v4l2.Input {
     return func.getInputInfo(self.fd, index);
 }
 
+/// Set the active input
 pub fn setInput(self: Device, index: u32) !void {
     return func.setInput(self.fd, index);
 }
 
+/// Iterator over the supported buffers
 pub fn iterInputs(self: Device) Iterator(v4l2.Input) {
     return func.iterInputs(self.fd);
 }
 
+/// Iterator over the supported controls
 pub fn iterControls(self: Device) ControlIterator {
     return func.iterControls(self.fd);
 }
 
+/// Iterator over the menu for the given control
 pub fn iterMenu(self: Device, ctrl_id: u32) Iterator(v4l2.QueryMenu) {
     return func.iterMenu(self.fd, ctrl_id);
 }
 
+/// Set the control value for the given ID
 pub fn setControlValue(self: Device, ctrl_id: u32, value: i32) !void {
     return func.setControlValue(self.fd, ctrl_id, value);
 }
 
+/// Get control value for the given ID
 pub fn getControlValue(self: Device, ctrl_id: u32) !i32 {
     return func.getControlValue(self.fd, ctrl_id);
 }
