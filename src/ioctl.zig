@@ -39,22 +39,13 @@ pub fn BaseIterator(comptime T: type) type {
             };
         }
 
-        fn ioctl(self: *Self) !?T {
+        pub fn next(self: *Self) !?T {
             const result = ioctlRaw(self.fd, self.request, @intFromPtr(&self.obj));
             return switch (_errno(result)) {
-                .SUCCESS => self.obj,
+                .SUCCESS => { self.index += 1; return self.obj;},
                 .INVAL => null,
                 else => error.ioctlFailed,
             };
-        }
-
-        pub fn next(self: *Self) !?T {
-            const optional_result = try self.ioctl();
-            if (optional_result) |result| {
-                self.index += 1;
-                return result;
-            }
-            return null;
         }
     };
 }
