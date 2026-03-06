@@ -1,26 +1,9 @@
 const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
+const common = @import("../func.zig");
 
-const _ioctl = std.posix.system.ioctl;
-const _errno = std.posix.errno;
-const linux = std.os.linux;
-const Fd = std.posix.fd_t;
+const Fd = common.Fd;
 const IOC = v4l2.IOC;
-
-fn ioctlRaw(fd: Fd, request: IOC, arg: usize) c_int {
-    return _ioctl(fd, @bitCast(@intFromEnum(request)), arg);
-}
-
-pub fn ioctl(fd: Fd, request: IOC, arg: *anyopaque) !void {
-    const ret = ioctlRaw(fd, request, @intFromPtr(arg));
-    return switch (_errno(ret)) {
-        .SUCCESS => return,
-        .INVAL => error.InvalidArgument,
-        .BADF => error.InvalidFileDescriptor,
-        .NOTTY => error.NotADevice,
-        else => error.IoctlFailed,
-    };
-}
 
 pub fn BaseIterator(comptime T: type) type {
     return struct {
@@ -40,8 +23,8 @@ pub fn BaseIterator(comptime T: type) type {
         }
 
         pub fn next(self: *Self) !?T {
-            const result = ioctlRaw(self.fd, self.request, @intFromPtr(&self.obj));
-            return switch (_errno(result)) {
+            const result = common.ioctlRaw(self.fd, self.request, @intFromPtr(&self.obj));
+            return switch (std.posix.errno(result)) {
                 .SUCCESS => { self.index += 1; return self.obj;},
                 .INVAL => null,
                 else => error.ioctlFailed,

@@ -1,5 +1,5 @@
 const std = @import("std");
-const v4l2 = @import("v4l2");
+const v4l2 = @import("linuz").video;
 const clap = @import("clap");
 
 const print = std.debug.print;
@@ -86,21 +86,25 @@ pub fn list_device(n: u8) !void {
 
 pub fn list_controls(dev: v4l2.Device) !void {
     print("Controls:\n", .{});
-    const controls = v4l2.Controls.init(dev);
-    var it = controls.iterator();
+    var it = dev.iterControls();
     while (try it.next()) |control| {
-        print("  #{} name='{s}' type={s} flags={f}\n", .{ control.id, control.name, @tagName(control.type), control.flags });
+        if (control.type == .ctrl_class) {
+            print("  {s}:\n", .{control.name});
+            continue;
+        }
+        print("    #{} name='{s}' type={s}", .{ control.id, control.name, @tagName(control.type) });
+        if (control.canGetValue()) {
+            print(" value={}", .{dev.getControlValue(control.id) catch -99999});
+        }
         if (control.type == .menu) {
-            print("    menu=[", .{});
+            print(" options = [", .{});
             var options = dev.iterMenu(control.id);
             while (try options.next()) |option| {
-                print("\"{s}\", ", .{option.m.name});
+                print("{s}, ", .{option.m.name});
             }
-            print("]\n", .{});
+            print("]", .{});
         }
-        if (v4l2.Controls.canGetValue(control)) {
-            print("    value={}\n", .{controls.getValue(control.id) catch -99999});
-        }
+        print("\n", .{});
     }
 }
 

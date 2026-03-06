@@ -1,0 +1,16 @@
+.{
+    .name = .midi_basic,
+    .version = "0.0.0",
+    .fingerprint = 0xd65f4f523e76ad5f, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.15.2",
+    .dependencies = .{
+        .linuz = .{
+            .path = "../..",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}

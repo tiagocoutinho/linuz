@@ -1,7 +1,7 @@
 .{
-    .name = .v4l2,
+    .name = .linuz,
     .version = "0.0.1",
-    .fingerprint = 0x4ded183b290b53c6,
+    .fingerprint = 0x7c1f2663ba9c592b,
     .minimum_zig_version = "0.15.0",
     .dependencies = .{},
     .paths = .{

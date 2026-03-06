@@ -40,12 +40,11 @@ pub fn build(b: *std.Build) void {
     });
 
     const exe_mod = b.createModule(.{
-        .root_source_file = b.path("src/main.zig"),
+        .root_source_file = b.path("main.zig"),
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            lib(b, "v4l2", target, optimize),
-            lib(b, "clap", target, optimize),
+            lib(b, "linuz", target, optimize),
         },
     });
     const exe = b.addExecutable(.{

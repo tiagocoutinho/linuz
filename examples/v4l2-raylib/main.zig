@@ -1,5 +1,5 @@
 const std = @import("std");
-const v4l2 = @import("v4l2");
+const video = @import("linuz").video;
 const ray = @cImport({
     @cInclude("raylib.h");
 });
@@ -12,10 +12,10 @@ pub fn main() !void {
 
     ray.SetTraceLogLevel(ray.LOG_ERROR);
 
-    const dev = try v4l2.Device.fromId(n);
+    const dev = try video.Device.fromId(n);
     defer dev.deinit();
     const caps = try dev.queryCapability();
-    const capture = v4l2.Capture.init(dev);
+    const capture = video.Capture.init(dev);
     try capture.setFormat(1280, 960, .rgb24);
     try capture.setFPS(30);
     const fmt = try capture.getFormat();

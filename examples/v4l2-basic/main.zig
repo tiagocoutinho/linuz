@@ -1,17 +1,19 @@
 const std = @import("std");
-const v4l2 = @import("v4l2");
+const linuz = @import("linuz");
 
 const print = std.debug.print;
+const VideoDevice = linuz.video.Device;
+const VideoCapture = linuz.video.Capture;
 
 pub fn main() !void {
     var args = std.process.args();
     _ = args.skip();
     const arg = args.next() orelse "0";
     const n = try std.fmt.parseInt(u8, arg, 10);
-    const dev = try v4l2.Device.fromId(n);
+    const dev = try VideoDevice.fromId(n);
     defer dev.deinit();
 
-    const capture = v4l2.Capture.init(dev);
+    const capture = VideoCapture.init(dev);
     try capture.setFormat(320, 240, .grey);
     try capture.setFPS(10);
 

@@ -1,8 +1,6 @@
-# V4L2 zig library
+# linuz zig library
 
-Human friendly interface to the 
-[video for linux](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/v4l2.html)
-sub-system in zig.
+Human friendly interface to linux subsystems in zig.
 
 This library is compatible with **zig 0.15.x**.
 
@@ -11,30 +9,30 @@ This library is compatible with **zig 0.15.x**.
 To use this library on your zig project simply:
 
 ```bash
-$ zig fetch --save="v4l2" git+https://codeberg.org/tiagocoutinho/v4l2.zig
+$ zig fetch --save="linuz" git+https://codeberg.org/tiagocoutinho/linuz
 ```
 
 Then, add to `build.zig`, after the executable definition:
 
 ```zig
-const v4l2 = b.dependency("v4l2", .{.target = target, .optimize = optimize,});
-exe.root_module.addImport("v4l2", v4l2.module("v4l2"));
+const linuz = b.dependency("linuz", .{.target = target, .optimize = optimize,});
+exe.root_module.addImport("linuz", linuz.module("linuz"));
 ```
 
-## Basic usage
+## V4L2 (Video for linux 2)
 
 Here is a basic example to get you started:
 
 ```zig
 const std = @import("std");
-const v4l2 = @import("v4l2");      // Import the v4l2 module
-const Device = v4l2.Device,        // Some helpers
-const Capture = v4l2.Capture;
+const linuz = @import("linuz");      // Import the linuz module
+const VideoDevice = linuz.video.Device    // Some helpers
+const VideoCapture = linuz.video.Capture;
 
 pub fn main() !void {
-    const dev = try Device.fromId(0);          // Create the device
+    const dev = try VideoDevice.fromId(0);     // Create the device
     defer dev.deinit();                        // Make sure to cleanup at the end
-    const capture = Capture.init(dev);         // Get the video capture interface  
+    const capture = VideoCapture.init(dev);    // Get the video capture interface  
     try capture.setFormat(640, 480, .grey);    // Set the capture format
     try capture.setFPS(10);                    // Set the capture speed
 
@@ -50,7 +48,7 @@ pub fn main() !void {
 }
 ```
 
-## Video capture
+### Video capture
 
 Video capture can be made by creating a `Capture` object and setting
 up the acquisition parameters like this:
@@ -64,7 +62,7 @@ try capture.setFormat(1280, 960, .rgb24);  // Setup capture
 try capture.setFPS(30);
 ```
 
-### Static memory map capture
+#### Static memory map capture
 
 By static we mean compile time known number of buffers.
 
@@ -88,7 +86,7 @@ to user space so you have it reserved for you until you call `stream.free(frame)
 This tells the kernel we don't need that buffer anymore so it can be reused to 
 grab future frames.
 
-### Static user memory capture
+#### Static user memory capture
 
 ```zig
 var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
@@ -113,7 +111,7 @@ In case of user memory acquisition, the allocator is needed to provide memory
 for the image buffers (2 in the examples) so provide an adequate allocator is 
 required.
 
-### Dynamic memory map capture
+#### Dynamic memory map capture
 
 ```zig
 var buffer: [256]u8 = undefined;
@@ -137,7 +135,7 @@ while (true) {
 The allocator is needed to store a runtime known size array of buffers so a
 fixed buffer allocator could be used in this case.
 
-### Dynamic user memory capture
+#### Dynamic user memory capture
 
 ```zig
 var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;

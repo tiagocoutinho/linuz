@@ -4,7 +4,7 @@
     .fingerprint = 0xd33f7522eebbd68c,
     .minimum_zig_version = "0.15.0",
     .dependencies = .{
-        .v4l2 = .{
+        .linuz = .{
             .path = "../..",
         },
         .clap = .{

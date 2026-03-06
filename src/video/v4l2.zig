@@ -16,6 +16,7 @@ pub const cv4l2 = @cImport({
     @cInclude("linux/v4l2-subdev.h");
 });
 
+const common = @import("../func.zig");
 const func = @import("./func.zig");
 pub const Device = @import("./Device.zig");
 pub const Capture = @import("./Capture.zig");
@@ -1918,45 +1919,6 @@ pub const SubdevFormatWhence = enum(u32) {
     active = cv4l2.V4L2_SUBDEV_FORMAT_ACTIVE,
 };
 
-fn format_bits(value: anytype, writer: anytype) !void {
-    try writer.print("[", .{});
-    var first = true;
-    inline for (std.meta.fields(@TypeOf(value))) |field| {
-        if ((field.type == bool) and @field(value, field.name)) {
-            if (first) {
-                try writer.print("{s}", .{field.name});
-                first = false;
-            } else {
-                try writer.print(", {s}", .{field.name});
-            }
-        }
-    }
-    try writer.print("]", .{});
-}
-
-fn format_struct(struct_: anytype, writer: anytype) !void {
-    var first: bool = true;
-    inline for (std.meta.fields(@TypeOf(struct_))) |field| {
-        if (!first) {
-            try writer.writeAll(", ");
-        }
-        first = false;
-        const value = @field(struct_, field.name);
-        switch (@typeInfo(field.type)) {
-            .@"enum" => try writer.print("{s}={s}", .{ field.name, @tagName(value) }),
-            .pointer => try writer.print("{s}={s}", .{ field.name, value }),
-            .int => try writer.print("{s}={}", .{ field.name, value }),
-            .@"struct" => try writer.print("{s}={f}", .{ field.name, value }),
-            .array => |arr_info| {
-                if (arr_info.child == u8) {
-                    try writer.print("{s}=\"{s}\"", .{ field.name, value });
-                }
-            },
-            else => {},
-        }
-    }
-}
-
 pub const ControlFlags = packed struct(u32) {
     DISABLED: bool,
     GRABBED: bool,
@@ -1975,7 +1937,7 @@ pub const ControlFlags = packed struct(u32) {
     NEXT_CTRL: bool,
 
     pub fn format(self: ControlFlags, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 };
 
@@ -2014,7 +1976,7 @@ pub const Capabilities = packed struct(u32) {
     DEVICE_CAPS: bool, // sets device capabilities field
 
     pub fn format(self: Capabilities, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 
     pub inline fn toInt(self: Capabilities) u32 {
@@ -2057,7 +2019,7 @@ pub const BufferCapabilities = packed struct(u32) {
     _reserved23: bool,
 
     pub fn format(self: BufferCapabilities, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 };
 
@@ -2096,7 +2058,7 @@ pub const BufferFlags = packed struct(u32) {
     request_fd: bool,
 
     pub fn format(self: BufferFlags, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 };
 
@@ -2113,7 +2075,7 @@ pub const FmtFlags = packed struct(u32) {
     _reserved: u23,
 
     pub fn format(self: FmtFlags, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 };
 pub const InputCapabilities = packed struct(u32) {
@@ -2124,7 +2086,7 @@ pub const InputCapabilities = packed struct(u32) {
     _reserved: u28,
 
     pub fn format(self: InputCapabilities, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 };
 
@@ -2135,7 +2097,7 @@ pub const InputStatusFlags = packed struct(u32) {
     _reserved: u29,
 
     pub fn format(self: InputStatusFlags, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 };
 
@@ -2169,7 +2131,7 @@ pub const StandardID = packed struct(u64) {
     reserved: u38,
 
     pub fn format(self: StandardID, writer: anytype) !void {
-        try format_bits(self, writer);
+        try common.format_bits(self, writer);
     }
 };
 
@@ -2935,7 +2897,7 @@ pub const Requestbuffers = extern struct {
     reserved: [3]u8,
 
     pub fn format(self: Requestbuffers, writer: anytype) !void {
-        try format_struct(self, writer);
+        try common.format_struct(self, writer);
     }
 };
 
@@ -3140,7 +3102,7 @@ pub const Input = extern struct {
     reserved: [3]u32,
 
     pub fn format(self: Input, writer: anytype) !void {
-        try format_struct(self, writer);
+        try common.format_struct(self, writer);
     }
 };
 
@@ -3241,7 +3203,7 @@ pub const QueryExtCtrl = extern struct {
     reserved: [32]u32,
 
     pub fn format(self: QueryExtCtrl, writer: anytype) !void {
-        try format_struct(self, writer);
+        try common.format_struct(self, writer);
     }
 
     pub fn canGetValue(self: QueryExtCtrl) bool {

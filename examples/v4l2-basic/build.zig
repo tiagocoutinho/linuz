@@ -39,7 +39,7 @@ pub fn build(b: *Build) void {
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            lib(b, "v4l2", target, optimize),
+            lib(b, "linuz", target, optimize),
         },
     });
     const exe = b.addExecutable(.{

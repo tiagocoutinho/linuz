@@ -1,7 +1,7 @@
 const std = @import("std");
 const v4l2 = @import("./v4l2.zig");
 const func = @import("./func.zig");
-const StrTable = @import("./StrTable.zig");
+const StrTable = @import("../StrTable.zig");
 
 const Allocator = std.mem.Allocator;
 const Device = v4l2.Device;
